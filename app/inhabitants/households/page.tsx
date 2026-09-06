@@ -61,7 +61,7 @@ export default function HouseholdsPage() {
           };
         }
         return hh;
-      })
+      }),
     );
   };
 
@@ -76,7 +76,9 @@ export default function HouseholdsPage() {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onSave={handleSaveResident}
-        initialData={targetHouseholdId ? { householdId: targetHouseholdId } as any : null}
+        initialData={
+          targetHouseholdId ? { householdId: targetHouseholdId } : null
+        }
       />
     </BIPSModuleShell>
   );

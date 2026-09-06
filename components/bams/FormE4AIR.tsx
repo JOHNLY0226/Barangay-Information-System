@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useBams } from "./BamsContext";
-import { DeliveryStatus, AIRReport } from "./types";
+import { DeliveryStatus } from "./types";
 import {
   FileCheck,
   Plus,
@@ -11,12 +11,9 @@ import {
   AlertCircle,
   XCircle,
   Clock,
-  UserCheck,
   Building,
-  Calendar,
   X,
   Sparkles,
-  FileText,
 } from "lucide-react";
 
 export default function FormE4AIR({
@@ -24,7 +21,7 @@ export default function FormE4AIR({
 }: {
   selectedSupplierIdFromE3?: string;
 }) {
-  const { airReports, suppliers, addAIRReport, showToast } = useBams();
+  const { airReports, suppliers, addAIRReport } = useBams();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [filterStatus, setFilterStatus] = useState<string>("All");
@@ -33,22 +30,40 @@ export default function FormE4AIR({
   // Form State
   const [drNumber, setDrNumber] = useState("");
   const [supplierId, setSupplierId] = useState("");
-  const [deliveryStatus, setDeliveryStatus] = useState<DeliveryStatus>("Accepted");
-  const [inspectedBy, setInspectedBy] = useState("Kgwd. Jose Rizal (Asset Inspector)");
-  const [approvedBy, setApprovedBy] = useState("Punong Barangay Juan Dela Cruz");
-  const [inspectedDate, setInspectedDate] = useState(new Date().toISOString().split("T")[0]);
-  const [acceptedDate, setAcceptedDate] = useState(new Date().toISOString().split("T")[0]);
+  const [deliveryStatus, setDeliveryStatus] =
+    useState<DeliveryStatus>("Accepted");
+  const [inspectedBy, setInspectedBy] = useState(
+    "Kgwd. Jose Rizal (Asset Inspector)",
+  );
+  const [approvedBy, setApprovedBy] = useState(
+    "Punong Barangay Juan Dela Cruz",
+  );
+  const [inspectedDate, setInspectedDate] = useState(
+    new Date().toISOString().split("T")[0],
+  );
+  const [acceptedDate, setAcceptedDate] = useState(
+    new Date().toISOString().split("T")[0],
+  );
   const [remarks, setRemarks] = useState("");
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
-  useEffect(() => {
+  const [prevSelectedSupplierIdFromE3, setPrevSelectedSupplierIdFromE3] =
+    useState<string | undefined>(selectedSupplierIdFromE3);
+  if (selectedSupplierIdFromE3 !== prevSelectedSupplierIdFromE3) {
+    setPrevSelectedSupplierIdFromE3(selectedSupplierIdFromE3);
     if (selectedSupplierIdFromE3) {
       setSupplierId(selectedSupplierIdFromE3);
       setIsModalOpen(true);
-    } else if (suppliers.length > 0 && !supplierId) {
+    }
+  }
+
+  const [hasInitializedSupplier, setHasInitializedSupplier] = useState(false);
+  if (!hasInitializedSupplier && suppliers.length > 0) {
+    setHasInitializedSupplier(true);
+    if (!supplierId) {
       setSupplierId(suppliers[0].id);
     }
-  }, [suppliers, selectedSupplierIdFromE3]);
+  }
 
   const handleOpenModal = () => {
     setDrNumber(`DR-${Math.floor(10000 + Math.random() * 90000)}`);
@@ -68,8 +83,10 @@ export default function FormE4AIR({
 
     if (!drNumber.trim()) newErrors.drNumber = "DR Number is required";
     if (!supplierId) newErrors.supplierId = "Supplier selection is required";
-    if (!inspectedBy.trim()) newErrors.inspectedBy = "Inspector name is required";
-    if (!approvedBy.trim()) newErrors.approvedBy = "Approving officer name is required";
+    if (!inspectedBy.trim())
+      newErrors.inspectedBy = "Inspector name is required";
+    if (!approvedBy.trim())
+      newErrors.approvedBy = "Approving officer name is required";
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -101,7 +118,8 @@ export default function FormE4AIR({
       rep.supplierName.toLowerCase().includes(searchQuery.toLowerCase()) ||
       rep.inspectedBy.toLowerCase().includes(searchQuery.toLowerCase());
 
-    const matchesStatus = filterStatus === "All" || rep.deliveryStatus === filterStatus;
+    const matchesStatus =
+      filterStatus === "All" || rep.deliveryStatus === filterStatus;
 
     return matchesSearch && matchesStatus;
   });
@@ -117,7 +135,8 @@ export default function FormE4AIR({
       case "Partial":
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300">
-            <AlertCircle className="h-3.5 w-3.5 text-amber-600" /> Partial Delivery
+            <AlertCircle className="h-3.5 w-3.5 text-amber-600" /> Partial
+            Delivery
           </span>
         );
       case "Under Inspection":
@@ -152,7 +171,8 @@ export default function FormE4AIR({
             Acceptance & Inspection Reports (A.I.R.)
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Document delivery receipts, inspector verification, and Barangay Captain approvals for incoming property deliveries.
+            Document delivery receipts, inspector verification, and Barangay
+            Captain approvals for incoming property deliveries.
           </p>
         </div>
 
@@ -167,27 +187,46 @@ export default function FormE4AIR({
       {/* Summary Banner */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total AIR Reports</span>
-          <div className="text-2xl font-black text-slate-900 mt-1">{airReports.length}</div>
-          <span className="text-[11px] text-slate-500">Inspection Certificates</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            Total AIR Reports
+          </span>
+          <div className="text-2xl font-black text-slate-900 mt-1">
+            {airReports.length}
+          </div>
+          <span className="text-[11px] text-slate-500">
+            Inspection Certificates
+          </span>
         </div>
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Fully Accepted</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600">
+            Fully Accepted
+          </span>
           <div className="text-2xl font-black text-emerald-700 mt-1">
             {airReports.filter((r) => r.deliveryStatus === "Accepted").length}
           </div>
           <span className="text-[11px] text-slate-500">Passed Inspection</span>
         </div>
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-sky-600">Under Inspection</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-sky-600">
+            Under Inspection
+          </span>
           <div className="text-2xl font-black text-sky-700 mt-1">
-            {airReports.filter((r) => r.deliveryStatus === "Under Inspection").length}
+            {
+              airReports.filter((r) => r.deliveryStatus === "Under Inspection")
+                .length
+            }
           </div>
-          <span className="text-[11px] text-slate-500">Pending Verification</span>
+          <span className="text-[11px] text-slate-500">
+            Pending Verification
+          </span>
         </div>
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600">Suppliers Linked</span>
-          <div className="text-2xl font-black text-amber-700 mt-1">{suppliers.length}</div>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600">
+            Suppliers Linked
+          </span>
+          <div className="text-2xl font-black text-amber-700 mt-1">
+            {suppliers.length}
+          </div>
           <span className="text-[11px] text-slate-500">From Form E3</span>
         </div>
       </div>
@@ -214,7 +253,9 @@ export default function FormE4AIR({
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-slate-600 text-xs">Delivery Status:</span>
+          <span className="font-semibold text-slate-600 text-xs">
+            Delivery Status:
+          </span>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
@@ -246,15 +287,25 @@ export default function FormE4AIR({
             <tbody className="divide-y divide-slate-100">
               {filteredReports.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-slate-400 bg-slate-50/50">
+                  <td
+                    colSpan={6}
+                    className="py-8 text-center text-slate-400 bg-slate-50/50"
+                  >
                     <FileCheck className="h-8 w-8 mx-auto mb-2 text-slate-300" />
-                    <p className="text-xs font-semibold text-slate-600">No A.I.R. Reports Found</p>
-                    <p className="text-[11px] text-slate-400">Click &quot;Create A.I.R. Report&quot; to add a record.</p>
+                    <p className="text-xs font-semibold text-slate-600">
+                      No A.I.R. Reports Found
+                    </p>
+                    <p className="text-[11px] text-slate-400">
+                      Click &quot;Create A.I.R. Report&quot; to add a record.
+                    </p>
                   </td>
                 </tr>
               ) : (
                 filteredReports.map((rep) => (
-                  <tr key={rep.id} className="hover:bg-slate-50/80 transition-colors">
+                  <tr
+                    key={rep.id}
+                    className="hover:bg-slate-50/80 transition-colors"
+                  >
                     <td className="py-3.5 px-4 font-mono font-bold text-[#580011] whitespace-nowrap">
                       {rep.airNumber}
                     </td>
@@ -263,7 +314,8 @@ export default function FormE4AIR({
                     </td>
                     <td className="py-3.5 px-4">
                       <div className="font-bold text-slate-900 text-xs flex items-center gap-1">
-                        <Building className="h-3.5 w-3.5 text-[#580011]" /> {rep.supplierName}
+                        <Building className="h-3.5 w-3.5 text-[#580011]" />{" "}
+                        {rep.supplierName}
                       </div>
                       {rep.remarks && (
                         <p className="text-[11px] text-slate-500 line-clamp-1 mt-0.5 italic">
@@ -276,10 +328,16 @@ export default function FormE4AIR({
                     </td>
                     <td className="py-3.5 px-4">
                       <div className="text-slate-800 font-semibold text-[11px]">
-                        Inspected: <span className="font-normal text-slate-600">{rep.inspectedBy}</span>
+                        Inspected:{" "}
+                        <span className="font-normal text-slate-600">
+                          {rep.inspectedBy}
+                        </span>
                       </div>
                       <div className="text-slate-800 font-semibold text-[11px] mt-0.5">
-                        Approved: <span className="font-normal text-slate-600">{rep.approvedBy}</span>
+                        Approved:{" "}
+                        <span className="font-normal text-slate-600">
+                          {rep.approvedBy}
+                        </span>
                       </div>
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap font-mono text-[11px] text-slate-600">
@@ -294,10 +352,14 @@ export default function FormE4AIR({
         </div>
         <div className="px-4 py-3 bg-slate-50 border-t border-slate-200 text-xs text-slate-500 flex justify-between items-center">
           <span>
-            Showing <strong className="text-slate-800">{filteredReports.length}</strong> of{" "}
-            <strong className="text-slate-800">{airReports.length}</strong> inspection records
+            Showing{" "}
+            <strong className="text-slate-800">{filteredReports.length}</strong>{" "}
+            of <strong className="text-slate-800">{airReports.length}</strong>{" "}
+            inspection records
           </span>
-          <span className="text-[10px] text-slate-400 font-mono">DILG BIMS Form E4 Compliant</span>
+          <span className="text-[10px] text-slate-400 font-mono">
+            DILG BIMS Form E4 Compliant
+          </span>
         </div>
       </div>
 
@@ -311,8 +373,12 @@ export default function FormE4AIR({
                   <FileCheck className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-base leading-tight">Create Acceptance & Inspection Report</h3>
-                  <p className="text-xs text-rose-200">FORM E4: DILG Barangay Inspection Report (A.I.R.)</p>
+                  <h3 className="font-extrabold text-base leading-tight">
+                    Create Acceptance & Inspection Report
+                  </h3>
+                  <p className="text-xs text-rose-200">
+                    FORM E4: DILG Barangay Inspection Report (A.I.R.)
+                  </p>
                 </div>
               </div>
               <button
@@ -323,7 +389,10 @@ export default function FormE4AIR({
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto flex-1">
+            <form
+              onSubmit={handleSubmit}
+              className="p-6 space-y-4 overflow-y-auto flex-1"
+            >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-1">
@@ -341,7 +410,9 @@ export default function FormE4AIR({
                     }`}
                   />
                   {errors.drNumber && (
-                    <p className="text-[11px] text-rose-600 mt-0.5 font-medium">{errors.drNumber}</p>
+                    <p className="text-[11px] text-rose-600 mt-0.5 font-medium">
+                      {errors.drNumber}
+                    </p>
                   )}
                 </div>
 
@@ -370,7 +441,9 @@ export default function FormE4AIR({
                       ))}
                   </select>
                   {errors.supplierId && (
-                    <p className="text-[11px] text-rose-600 mt-0.5 font-medium">{errors.supplierId}</p>
+                    <p className="text-[11px] text-rose-600 mt-0.5 font-medium">
+                      {errors.supplierId}
+                    </p>
                   )}
                 </div>
               </div>
@@ -381,13 +454,21 @@ export default function FormE4AIR({
                 </label>
                 <select
                   value={deliveryStatus}
-                  onChange={(e) => setDeliveryStatus(e.target.value as DeliveryStatus)}
+                  onChange={(e) =>
+                    setDeliveryStatus(e.target.value as DeliveryStatus)
+                  }
                   className="w-full text-xs p-2.5 bg-slate-50 border border-slate-300 rounded-lg font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#580011]"
                 >
-                  <option value="Accepted">Accepted (Full Specifications Passed)</option>
+                  <option value="Accepted">
+                    Accepted (Full Specifications Passed)
+                  </option>
                   <option value="Partial">Partial Delivery Accepted</option>
-                  <option value="Under Inspection">Under Inspection / Pending Audit</option>
-                  <option value="Rejected">Rejected (Defective / Non-compliant)</option>
+                  <option value="Under Inspection">
+                    Under Inspection / Pending Audit
+                  </option>
+                  <option value="Rejected">
+                    Rejected (Defective / Non-compliant)
+                  </option>
                 </select>
               </div>
 
@@ -408,7 +489,9 @@ export default function FormE4AIR({
                     }`}
                   />
                   {errors.inspectedBy && (
-                    <p className="text-[11px] text-rose-600 mt-0.5 font-medium">{errors.inspectedBy}</p>
+                    <p className="text-[11px] text-rose-600 mt-0.5 font-medium">
+                      {errors.inspectedBy}
+                    </p>
                   )}
                 </div>
 
@@ -428,7 +511,9 @@ export default function FormE4AIR({
                     }`}
                   />
                   {errors.approvedBy && (
-                    <p className="text-[11px] text-rose-600 mt-0.5 font-medium">{errors.approvedBy}</p>
+                    <p className="text-[11px] text-rose-600 mt-0.5 font-medium">
+                      {errors.approvedBy}
+                    </p>
                   )}
                 </div>
               </div>
@@ -484,7 +569,8 @@ export default function FormE4AIR({
                   type="submit"
                   className="px-5 py-2 rounded-lg bg-[#580011] hover:bg-[#3D000C] text-white text-xs font-bold shadow-md cursor-pointer flex items-center gap-1.5"
                 >
-                  <Sparkles className="h-4 w-4 text-[#E5A623]" /> Generate A.I.R. Report
+                  <Sparkles className="h-4 w-4 text-[#E5A623]" /> Generate
+                  A.I.R. Report
                 </button>
               </div>
             </form>

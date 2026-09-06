@@ -1,14 +1,52 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { X, UserPlus, Save, AlertCircle, User, Phone, Home, Heart, ShieldCheck } from "lucide-react";
+import React, { useState } from "react";
+import {
+  X,
+  UserPlus,
+  Save,
+  AlertCircle,
+  User,
+  Home,
+  Heart,
+  ShieldCheck,
+} from "lucide-react";
 import { Resident } from "@/types/inhabitants";
+
+const DEFAULT_RESIDENT_FORM: Partial<Resident> = {
+  firstName: "",
+  lastName: "",
+  middleName: "",
+  suffix: "",
+  gender: "Male",
+  birthDate: "",
+  civilStatus: "Single",
+  contactNumber: "",
+  email: "",
+  address: "Brgy. Sta. Lucia, Quezon City",
+  street: "Sta. Lucia St.",
+  householdId: "HH-STL-0101",
+  isHeadOfHousehold: false,
+  relationshipToHead: "Head",
+  voterStatus: "Registered",
+  precinctNo: "",
+  occupation: "",
+  educationalAttainment: "College",
+  isPwd: false,
+  pwdType: "",
+  isSenior: false,
+  isSoloParent: false,
+  isIndigent: false,
+  emergencyContactName: "",
+  emergencyContactPhone: "",
+  emergencyContactRelation: "",
+};
 
 interface ResidentRegistrationModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSave: (residentData: Partial<Resident>) => void;
-  initialData?: Resident | null;
+  initialData?: Partial<Resident> | null;
 }
 
 export default function ResidentRegistrationModal({
@@ -17,73 +55,27 @@ export default function ResidentRegistrationModal({
   onSave,
   initialData,
 }: ResidentRegistrationModalProps) {
-  const [formData, setFormData] = useState<Partial<Resident>>({
-    firstName: "",
-    lastName: "",
-    middleName: "",
-    suffix: "",
-    gender: "Male",
-    birthDate: "",
-    civilStatus: "Single",
-    contactNumber: "",
-    email: "",
-    address: "",
-    street: "Sta. Lucia St.",
-    householdId: "",
-    isHeadOfHousehold: false,
-    relationshipToHead: "Self",
-    voterStatus: "Registered",
-    precinctNo: "",
-    occupation: "",
-    educationalAttainment: "College",
-    isPwd: false,
-    pwdType: "",
-    isSenior: false,
-    isSoloParent: false,
-    isIndigent: false,
-    emergencyContactName: "",
-    emergencyContactPhone: "",
-    emergencyContactRelation: "",
-  });
-
-  const [activeTab, setActiveTab] = useState<"personal" | "contact" | "category" | "emergency">("personal");
+  const [formData, setFormData] = useState<Partial<Resident>>(
+    DEFAULT_RESIDENT_FORM,
+  );
+  const [activeTab, setActiveTab] = useState<
+    "personal" | "contact" | "category" | "emergency"
+  >("personal");
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  useEffect(() => {
+  const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
+  const [prevInitialData, setPrevInitialData] = useState(initialData);
+
+  if (isOpen !== prevIsOpen || initialData !== prevInitialData) {
+    setPrevIsOpen(isOpen);
+    setPrevInitialData(initialData);
     if (initialData) {
       setFormData(initialData);
     } else {
-      setFormData({
-        firstName: "",
-        lastName: "",
-        middleName: "",
-        suffix: "",
-        gender: "Male",
-        birthDate: "",
-        civilStatus: "Single",
-        contactNumber: "",
-        email: "",
-        address: "Brgy. Sta. Lucia, Quezon City",
-        street: "Sta. Lucia St.",
-        householdId: "HH-STL-010" + Math.floor(Math.random() * 9 + 1),
-        isHeadOfHousehold: false,
-        relationshipToHead: "Head",
-        voterStatus: "Registered",
-        precinctNo: "",
-        occupation: "",
-        educationalAttainment: "College",
-        isPwd: false,
-        pwdType: "",
-        isSenior: false,
-        isSoloParent: false,
-        isIndigent: false,
-        emergencyContactName: "",
-        emergencyContactPhone: "",
-        emergencyContactRelation: "",
-      });
+      setFormData(DEFAULT_RESIDENT_FORM);
     }
     setErrors({});
-  }, [initialData, isOpen]);
+  }
 
   if (!isOpen) return null;
 
@@ -110,7 +102,10 @@ export default function ResidentRegistrationModal({
     }));
   };
 
-  const handleChange = (field: keyof Resident, value: any) => {
+  const handleChange = (
+    field: keyof Resident,
+    value: Resident[keyof Resident],
+  ) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: "" }));
@@ -121,10 +116,13 @@ export default function ResidentRegistrationModal({
     e.preventDefault();
     const newErrors: Record<string, string> = {};
 
-    if (!formData.firstName?.trim()) newErrors.firstName = "First name is required";
-    if (!formData.lastName?.trim()) newErrors.lastName = "Last name is required";
+    if (!formData.firstName?.trim())
+      newErrors.firstName = "First name is required";
+    if (!formData.lastName?.trim())
+      newErrors.lastName = "Last name is required";
     if (!formData.birthDate) newErrors.birthDate = "Date of birth is required";
-    if (!formData.contactNumber?.trim()) newErrors.contactNumber = "Contact number is required";
+    if (!formData.contactNumber?.trim())
+      newErrors.contactNumber = "Contact number is required";
     if (!formData.street) newErrors.street = "Street address is required";
 
     if (Object.keys(newErrors).length > 0) {
@@ -152,10 +150,13 @@ export default function ResidentRegistrationModal({
             </div>
             <div>
               <h2 className="text-lg font-bold tracking-tight text-white">
-                {initialData ? "Edit Citizen Profile" : "Register New Barangay Citizen"}
+                {initialData
+                  ? "Edit Citizen Profile"
+                  : "Register New Barangay Citizen"}
               </h2>
               <p className="text-xs text-rose-200">
-                Inhabitants Profiling Sub-System (BIPS v2.5) • Sta. Lucia Registry
+                Inhabitants Profiling Sub-System (BIPS v2.5) • Sta. Lucia
+                Registry
               </p>
             </div>
           </div>
@@ -219,7 +220,10 @@ export default function ResidentRegistrationModal({
         </div>
 
         {/* Modal Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 max-h-[70vh] overflow-y-auto space-y-6">
+        <form
+          onSubmit={handleSubmit}
+          className="p-6 max-h-[70vh] overflow-y-auto space-y-6"
+        >
           {/* TAB 1: PERSONAL DETAILS */}
           {activeTab === "personal" && (
             <div className="space-y-4">
@@ -234,7 +238,9 @@ export default function ResidentRegistrationModal({
                     onChange={(e) => handleChange("firstName", e.target.value)}
                     placeholder="e.g. Juan"
                     className={`w-full px-3 py-2 text-xs rounded-lg border focus:ring-2 focus:ring-[#580011] focus:outline-hidden ${
-                      errors.firstName ? "border-rose-500 bg-rose-50" : "border-slate-300"
+                      errors.firstName
+                        ? "border-rose-500 bg-rose-50"
+                        : "border-slate-300"
                     }`}
                   />
                   {errors.firstName && (
@@ -267,7 +273,9 @@ export default function ResidentRegistrationModal({
                     onChange={(e) => handleChange("lastName", e.target.value)}
                     placeholder="e.g. Dela Cruz"
                     className={`w-full px-3 py-2 text-xs rounded-lg border focus:ring-2 focus:ring-[#580011] focus:outline-hidden ${
-                      errors.lastName ? "border-rose-500 bg-rose-50" : "border-slate-300"
+                      errors.lastName
+                        ? "border-rose-500 bg-rose-50"
+                        : "border-slate-300"
                     }`}
                   />
                   {errors.lastName && (
@@ -280,7 +288,9 @@ export default function ResidentRegistrationModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Suffix</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Suffix
+                  </label>
                   <input
                     type="text"
                     value={formData.suffix || ""}
@@ -291,7 +301,9 @@ export default function ResidentRegistrationModal({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Gender</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Gender
+                  </label>
                   <select
                     value={formData.gender || "Male"}
                     onChange={(e) => handleChange("gender", e.target.value)}
@@ -312,7 +324,9 @@ export default function ResidentRegistrationModal({
                     value={formData.birthDate || ""}
                     onChange={handleDobChange}
                     className={`w-full px-3 py-2 text-xs rounded-lg border focus:ring-2 focus:ring-[#580011] focus:outline-hidden ${
-                      errors.birthDate ? "border-rose-500 bg-rose-50" : "border-slate-300"
+                      errors.birthDate
+                        ? "border-rose-500 bg-rose-50"
+                        : "border-slate-300"
                     }`}
                   />
                   {errors.birthDate && (
@@ -323,7 +337,9 @@ export default function ResidentRegistrationModal({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Calculated Age</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Calculated Age
+                  </label>
                   <div className="w-full px-3 py-2 text-xs font-bold rounded-lg border border-slate-200 bg-slate-100 text-slate-800">
                     {formData.age ?? 0} yrs old
                     {formData.isSenior && (
@@ -337,10 +353,14 @@ export default function ResidentRegistrationModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Civil Status</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Civil Status
+                  </label>
                   <select
                     value={formData.civilStatus || "Single"}
-                    onChange={(e) => handleChange("civilStatus", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("civilStatus", e.target.value)
+                    }
                     className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-[#580011] focus:outline-hidden"
                   >
                     <option value="Single">Single</option>
@@ -352,7 +372,9 @@ export default function ResidentRegistrationModal({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Occupation</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Occupation
+                  </label>
                   <input
                     type="text"
                     value={formData.occupation || ""}
@@ -368,7 +390,9 @@ export default function ResidentRegistrationModal({
                   </label>
                   <select
                     value={formData.educationalAttainment || "College"}
-                    onChange={(e) => handleChange("educationalAttainment", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("educationalAttainment", e.target.value)
+                    }
                     className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-[#580011] focus:outline-hidden"
                   >
                     <option value="None">None</option>
@@ -394,10 +418,14 @@ export default function ResidentRegistrationModal({
                   <input
                     type="text"
                     value={formData.contactNumber || ""}
-                    onChange={(e) => handleChange("contactNumber", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("contactNumber", e.target.value)
+                    }
                     placeholder="09XX-XXX-XXXX"
                     className={`w-full px-3 py-2 text-xs rounded-lg border focus:ring-2 focus:ring-[#580011] focus:outline-hidden ${
-                      errors.contactNumber ? "border-rose-500 bg-rose-50" : "border-slate-300"
+                      errors.contactNumber
+                        ? "border-rose-500 bg-rose-50"
+                        : "border-slate-300"
                     }`}
                   />
                   {errors.contactNumber && (
@@ -408,7 +436,9 @@ export default function ResidentRegistrationModal({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Email Address
+                  </label>
                   <input
                     type="email"
                     value={formData.email || ""}
@@ -460,7 +490,9 @@ export default function ResidentRegistrationModal({
                   <input
                     type="text"
                     value={formData.householdId || ""}
-                    onChange={(e) => handleChange("householdId", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("householdId", e.target.value)
+                    }
                     placeholder="e.g. HH-STL-0101"
                     className="w-full px-3 py-2 text-xs font-mono rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#580011] focus:outline-hidden"
                   />
@@ -477,7 +509,8 @@ export default function ResidentRegistrationModal({
                         checked={formData.isHeadOfHousehold || false}
                         onChange={(e) => {
                           handleChange("isHeadOfHousehold", e.target.checked);
-                          if (e.target.checked) handleChange("relationshipToHead", "Head");
+                          if (e.target.checked)
+                            handleChange("relationshipToHead", "Head");
                         }}
                         className="rounded text-[#580011] focus:ring-[#580011] h-4 w-4"
                       />
@@ -493,7 +526,9 @@ export default function ResidentRegistrationModal({
                   <input
                     type="text"
                     value={formData.relationshipToHead || "Self"}
-                    onChange={(e) => handleChange("relationshipToHead", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("relationshipToHead", e.target.value)
+                    }
                     disabled={formData.isHeadOfHousehold}
                     placeholder="e.g. Spouse, Son, Daughter"
                     className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#580011] focus:outline-hidden disabled:bg-slate-100 disabled:text-slate-500"
@@ -507,7 +542,8 @@ export default function ResidentRegistrationModal({
           {activeTab === "category" && (
             <div className="space-y-5">
               <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900">
-                Check all applicable government social sector flags for automated benefit allocation and barangay profiling.
+                Check all applicable government social sector flags for
+                automated benefit allocation and barangay profiling.
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -516,12 +552,18 @@ export default function ResidentRegistrationModal({
                     <input
                       type="checkbox"
                       checked={formData.isSenior || false}
-                      onChange={(e) => handleChange("isSenior", e.target.checked)}
+                      onChange={(e) =>
+                        handleChange("isSenior", e.target.checked)
+                      }
                       className="rounded text-[#580011] focus:ring-[#580011] h-4 w-4"
                     />
                     <div>
-                      <span className="text-xs font-bold text-slate-900 block">Senior Citizen (60+ yrs)</span>
-                      <span className="text-[11px] text-slate-500">Eligible for OSCA privileges</span>
+                      <span className="text-xs font-bold text-slate-900 block">
+                        Senior Citizen (60+ yrs)
+                      </span>
+                      <span className="text-[11px] text-slate-500">
+                        Eligible for OSCA privileges
+                      </span>
                     </div>
                   </label>
 
@@ -529,12 +571,18 @@ export default function ResidentRegistrationModal({
                     <input
                       type="checkbox"
                       checked={formData.isSoloParent || false}
-                      onChange={(e) => handleChange("isSoloParent", e.target.checked)}
+                      onChange={(e) =>
+                        handleChange("isSoloParent", e.target.checked)
+                      }
                       className="rounded text-[#580011] focus:ring-[#580011] h-4 w-4"
                     />
                     <div>
-                      <span className="text-xs font-bold text-slate-900 block">Solo Parent</span>
-                      <span className="text-[11px] text-slate-500">RA 11861 Solo Parent Act beneficiary</span>
+                      <span className="text-xs font-bold text-slate-900 block">
+                        Solo Parent
+                      </span>
+                      <span className="text-[11px] text-slate-500">
+                        RA 11861 Solo Parent Act beneficiary
+                      </span>
                     </div>
                   </label>
 
@@ -542,12 +590,18 @@ export default function ResidentRegistrationModal({
                     <input
                       type="checkbox"
                       checked={formData.isIndigent || false}
-                      onChange={(e) => handleChange("isIndigent", e.target.checked)}
+                      onChange={(e) =>
+                        handleChange("isIndigent", e.target.checked)
+                      }
                       className="rounded text-[#580011] focus:ring-[#580011] h-4 w-4"
                     />
                     <div>
-                      <span className="text-xs font-bold text-slate-900 block">Indigent Beneficiary</span>
-                      <span className="text-[11px] text-slate-500">Qualified for 4Ps / Financial Assistance</span>
+                      <span className="text-xs font-bold text-slate-900 block">
+                        Indigent Beneficiary
+                      </span>
+                      <span className="text-[11px] text-slate-500">
+                        Qualified for 4Ps / Financial Assistance
+                      </span>
                     </div>
                   </label>
                 </div>
@@ -561,8 +615,12 @@ export default function ResidentRegistrationModal({
                       className="rounded text-[#580011] focus:ring-[#580011] h-4 w-4"
                     />
                     <div>
-                      <span className="text-xs font-bold text-slate-900 block">Person with Disability (PWD)</span>
-                      <span className="text-[11px] text-slate-500">PDAO Registered Citizen</span>
+                      <span className="text-xs font-bold text-slate-900 block">
+                        Person with Disability (PWD)
+                      </span>
+                      <span className="text-[11px] text-slate-500">
+                        PDAO Registered Citizen
+                      </span>
                     </div>
                   </label>
 
@@ -574,7 +632,9 @@ export default function ResidentRegistrationModal({
                       <input
                         type="text"
                         value={formData.pwdType || ""}
-                        onChange={(e) => handleChange("pwdType", e.target.value)}
+                        onChange={(e) =>
+                          handleChange("pwdType", e.target.value)
+                        }
                         placeholder="e.g. Visual, Hearing, Mobility"
                         className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#580011] focus:outline-hidden"
                       />
@@ -582,11 +642,15 @@ export default function ResidentRegistrationModal({
                   )}
 
                   <div className="border-t border-slate-200 pt-3">
-                    <span className="text-xs font-bold text-slate-900 block mb-2">Voter Status</span>
+                    <span className="text-xs font-bold text-slate-900 block mb-2">
+                      Voter Status
+                    </span>
                     <div className="grid grid-cols-2 gap-2">
                       <select
                         value={formData.voterStatus || "Registered"}
-                        onChange={(e) => handleChange("voterStatus", e.target.value)}
+                        onChange={(e) =>
+                          handleChange("voterStatus", e.target.value)
+                        }
                         className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white"
                       >
                         <option value="Registered">Registered Voter</option>
@@ -597,7 +661,9 @@ export default function ResidentRegistrationModal({
                         <input
                           type="text"
                           value={formData.precinctNo || ""}
-                          onChange={(e) => handleChange("precinctNo", e.target.value)}
+                          onChange={(e) =>
+                            handleChange("precinctNo", e.target.value)
+                          }
                           placeholder="Precinct #"
                           className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300"
                         />
@@ -614,7 +680,8 @@ export default function ResidentRegistrationModal({
             <div className="space-y-4">
               <div className="p-3 bg-rose-50 border border-rose-200 rounded-lg text-xs text-rose-900 flex items-center gap-2">
                 <AlertCircle className="h-4 w-4 shrink-0 text-rose-700" />
-                Primary contact person in case of medical, disaster, or barangay emergency.
+                Primary contact person in case of medical, disaster, or barangay
+                emergency.
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -625,7 +692,9 @@ export default function ResidentRegistrationModal({
                   <input
                     type="text"
                     value={formData.emergencyContactName || ""}
-                    onChange={(e) => handleChange("emergencyContactName", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("emergencyContactName", e.target.value)
+                    }
                     placeholder="Full name of contact"
                     className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#580011] focus:outline-hidden"
                   />
@@ -638,18 +707,24 @@ export default function ResidentRegistrationModal({
                   <input
                     type="text"
                     value={formData.emergencyContactPhone || ""}
-                    onChange={(e) => handleChange("emergencyContactPhone", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("emergencyContactPhone", e.target.value)
+                    }
                     placeholder="09XX-XXX-XXXX"
                     className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#580011] focus:outline-hidden"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Relationship</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Relationship
+                  </label>
                   <input
                     type="text"
                     value={formData.emergencyContactRelation || ""}
-                    onChange={(e) => handleChange("emergencyContactRelation", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("emergencyContactRelation", e.target.value)
+                    }
                     placeholder="Parent, Spouse, Sibling"
                     className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#580011] focus:outline-hidden"
                   />
@@ -661,7 +736,8 @@ export default function ResidentRegistrationModal({
           {/* Modal Footer Actions */}
           <div className="pt-4 border-t border-slate-200 flex items-center justify-between">
             <div className="text-[11px] text-slate-500">
-              Barangay Sta. Lucia BIS v2.5 • All records subject to Data Privacy Act (RA 10173)
+              Barangay Sta. Lucia BIS v2.5 • All records subject to Data Privacy
+              Act (RA 10173)
             </div>
             <div className="flex items-center gap-3">
               <button

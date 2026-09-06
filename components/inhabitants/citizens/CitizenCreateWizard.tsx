@@ -143,6 +143,7 @@ export default function CitizenCreateWizard() {
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
+  const [controlId, setControlId] = useState<string>("RES-2026-1001");
 
   // Age calculation helper
   const calculateAge = (dob: string): number => {
@@ -162,7 +163,10 @@ export default function CitizenCreateWizard() {
     const computedAge = calculateAge(dob);
     setFormData((prev) => {
       const updatedSectors = [...prev.sectors];
-      if (computedAge >= 60 && !updatedSectors.includes("Senior Citizen (SC)")) {
+      if (
+        computedAge >= 60 &&
+        !updatedSectors.includes("Senior Citizen (SC)")
+      ) {
         updatedSectors.push("Senior Citizen (SC)");
       }
       return {
@@ -174,7 +178,10 @@ export default function CitizenCreateWizard() {
     });
   };
 
-  const handleChange = (field: keyof CitizenFormData, value: any) => {
+  const handleChange = (
+    field: keyof CitizenFormData,
+    value: CitizenFormData[keyof CitizenFormData],
+  ) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: "" }));
@@ -195,7 +202,10 @@ export default function CitizenCreateWizard() {
     const file = e.target.files?.[0];
     if (file) {
       if (file.size > 10 * 1024 * 1024) {
-        setErrors((prev) => ({ ...prev, photoUrl: "File size exceeds 10MB limit." }));
+        setErrors((prev) => ({
+          ...prev,
+          photoUrl: "File size exceeds 10MB limit.",
+        }));
         return;
       }
       const reader = new FileReader();
@@ -212,23 +222,35 @@ export default function CitizenCreateWizard() {
     const newErrors: Record<string, string> = {};
 
     if (step === 1) {
-      if (!formData.firstName.trim()) newErrors.firstName = "First Name is required";
-      if (!formData.lastName.trim()) newErrors.lastName = "Last Name is required";
+      if (!formData.firstName.trim())
+        newErrors.firstName = "First Name is required";
+      if (!formData.lastName.trim())
+        newErrors.lastName = "Last Name is required";
       if (!formData.birthDate) newErrors.birthDate = "Birthdate is required";
-      if (!formData.birthPlace.trim()) newErrors.birthPlace = "Birth Place is required";
-      if (!formData.educationalAttainment) newErrors.educationalAttainment = "Highest Educational Attainment is required";
-      if (!formData.educationalStatus.trim()) newErrors.educationalStatus = "Educational Status is required";
+      if (!formData.birthPlace.trim())
+        newErrors.birthPlace = "Birth Place is required";
+      if (!formData.educationalAttainment)
+        newErrors.educationalAttainment =
+          "Highest Educational Attainment is required";
+      if (!formData.educationalStatus.trim())
+        newErrors.educationalStatus = "Educational Status is required";
     } else if (step === 2) {
-      if (!formData.mobileNumber.trim()) newErrors.mobileNumber = "Mobile Number is required";
+      if (!formData.mobileNumber.trim())
+        newErrors.mobileNumber = "Mobile Number is required";
       if (!formData.region) newErrors.region = "Region is required";
       if (!formData.province) newErrors.province = "Province is required";
       if (!formData.city) newErrors.city = "City / Municipality is required";
       if (!formData.barangay) newErrors.barangay = "Barangay is required";
-      if (!formData.houseLotNo.trim()) newErrors.houseLotNo = "House / Block / Lot no. is required";
+      if (!formData.houseLotNo.trim())
+        newErrors.houseLotNo = "House / Block / Lot no. is required";
       if (!formData.street.trim()) newErrors.street = "Street name is required";
     } else if (step === 3) {
-      if (!formData.citizenship) newErrors.citizenship = "Citizenship is required";
-      if (formData.citizenship === "Other" && !formData.otherCitizenship.trim()) {
+      if (!formData.citizenship)
+        newErrors.citizenship = "Citizenship is required";
+      if (
+        formData.citizenship === "Other" &&
+        !formData.otherCitizenship.trim()
+      ) {
         newErrors.otherCitizenship = "Please specify citizenship";
       }
       if (!formData.ethnicity) newErrors.ethnicity = "Ethnicity is required";
@@ -239,8 +261,10 @@ export default function CitizenCreateWizard() {
       if (formData.religion === "Other" && !formData.otherReligion.trim()) {
         newErrors.otherReligion = "Please specify religion";
       }
-      if (!formData.roleInFamily) newErrors.roleInFamily = "Role in the family is required";
-      if (!formData.mothersMaidenName.trim()) newErrors.mothersMaidenName = "Mother's Maiden Name is required";
+      if (!formData.roleInFamily)
+        newErrors.roleInFamily = "Role in the family is required";
+      if (!formData.mothersMaidenName.trim())
+        newErrors.mothersMaidenName = "Mother's Maiden Name is required";
     }
 
     setErrors(newErrors);
@@ -264,6 +288,7 @@ export default function CitizenCreateWizard() {
     if (!validateStep(currentStep)) return;
 
     setIsSubmitting(true);
+    setControlId(`RES-2026-${Math.floor(Math.random() * 9000 + 1000)}`);
     setTimeout(() => {
       setIsSubmitting(false);
       setIsSubmitted(true);
@@ -285,17 +310,31 @@ export default function CitizenCreateWizard() {
           <CheckCircle2 className="h-10 w-10" />
         </div>
         <div>
-          <h2 className="text-xl font-bold text-slate-900">Citizen Registration Completed!</h2>
+          <h2 className="text-xl font-bold text-slate-900">
+            Citizen Registration Completed!
+          </h2>
           <p className="text-xs text-slate-500 max-w-md mx-auto mt-1">
-            Resident record for <strong>{formData.firstName} {formData.middleName} {formData.lastName} {formData.extensionName}</strong> has been successfully registered under Barangay Sta. Lucia BIPS database.
+            Resident record for{" "}
+            <strong>
+              {formData.firstName} {formData.middleName} {formData.lastName}{" "}
+              {formData.extensionName}
+            </strong>{" "}
+            has been successfully registered under Barangay Sta. Lucia BIPS
+            database.
           </p>
         </div>
 
         <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 text-left text-xs space-y-2 max-w-md mx-auto font-mono">
-          <div>• System Control ID: RES-2026-{Math.floor(Math.random() * 9000 + 1000)}</div>
-          <div>• Full Address: {formData.houseLotNo} {formData.street}, {formData.barangay}</div>
+          <div>• System Control ID: {controlId}</div>
+          <div>
+            • Full Address: {formData.houseLotNo} {formData.street},{" "}
+            {formData.barangay}
+          </div>
           <div>• Sectoral Flags: {formData.sectors.join(", ") || "None"}</div>
-          <div>• Registered Voter: {formData.isRegisteredResidentVoter ? "Yes (Resident)" : "No"}</div>
+          <div>
+            • Registered Voter:{" "}
+            {formData.isRegisteredResidentVoter ? "Yes (Resident)" : "No"}
+          </div>
         </div>
 
         <div className="flex items-center justify-center gap-3 pt-3">
@@ -327,11 +366,16 @@ export default function CitizenCreateWizard() {
       <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs text-slate-500">
-            <Link href="/inhabitants/citizens" className="hover:text-[#580011] flex items-center gap-1">
+            <Link
+              href="/inhabitants/citizens"
+              className="hover:text-[#580011] flex items-center gap-1"
+            >
               <ArrowLeft className="h-3.5 w-3.5" /> Citizens Registry
             </Link>
             <span>/</span>
-            <span className="font-semibold text-slate-700">Add New Citizen</span>
+            <span className="font-semibold text-slate-700">
+              Add New Citizen
+            </span>
           </div>
           <div className="flex items-center gap-3">
             <div className="p-2.5 bg-[#580011] text-[#E5A623] rounded-xl font-bold">
@@ -342,7 +386,8 @@ export default function CitizenCreateWizard() {
                 Citizen Registration Stepper Wizard
               </h1>
               <p className="text-xs text-slate-500">
-                Inhabitants Profiling Sub-System (BIPS v2.5) • Barangay Sta. Lucia
+                Inhabitants Profiling Sub-System (BIPS v2.5) • Barangay Sta.
+                Lucia
               </p>
             </div>
           </div>
@@ -374,7 +419,10 @@ export default function CitizenCreateWizard() {
             const Icon = step.icon;
 
             return (
-              <div key={step.number} className="relative z-10 flex flex-col items-center group">
+              <div
+                key={step.number}
+                className="relative z-10 flex flex-col items-center group"
+              >
                 <button
                   type="button"
                   onClick={() => {
@@ -384,15 +432,23 @@ export default function CitizenCreateWizard() {
                     isCompleted
                       ? "bg-[#580011] text-[#E5A623] border-[#580011] shadow-2xs"
                       : isActive
-                      ? "bg-[#E5A623] text-slate-950 border-[#580011] ring-4 ring-rose-100 shadow-sm font-extrabold"
-                      : "bg-white text-slate-400 border-slate-300"
+                        ? "bg-[#E5A623] text-slate-950 border-[#580011] ring-4 ring-rose-100 shadow-sm font-extrabold"
+                        : "bg-white text-slate-400 border-slate-300"
                   }`}
                 >
-                  {isCompleted ? <Check className="h-5 w-5 stroke-[3]" /> : step.number}
+                  {isCompleted ? (
+                    <Check className="h-5 w-5 stroke-[3]" />
+                  ) : (
+                    step.number
+                  )}
                 </button>
                 <span
                   className={`mt-2 text-[11px] font-semibold tracking-tight transition-colors text-center ${
-                    isActive ? "text-[#580011] font-bold" : isCompleted ? "text-slate-800" : "text-slate-400"
+                    isActive
+                      ? "text-[#580011] font-bold"
+                      : isCompleted
+                        ? "text-slate-800"
+                        : "text-slate-400"
                   }`}
                 >
                   {step.label}
@@ -404,7 +460,10 @@ export default function CitizenCreateWizard() {
       </div>
 
       {/* MAIN STEP FORM CONTAINER */}
-      <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <form
+        onSubmit={handleSubmit}
+        className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden"
+      >
         {/* Step Title Header */}
         <div className="bg-[#580011] text-white p-4 px-6 flex items-center justify-between border-b border-[#7A0018]">
           <div className="flex items-center gap-2">
@@ -415,7 +474,9 @@ export default function CitizenCreateWizard() {
               {steps[currentStep - 1].label}
             </h2>
           </div>
-          <span className="text-xs text-rose-200 font-medium">Fields marked with (*) are required</span>
+          <span className="text-xs text-rose-200 font-medium">
+            Fields marked with (*) are required
+          </span>
         </div>
 
         <div className="p-6 space-y-6">
@@ -433,7 +494,9 @@ export default function CitizenCreateWizard() {
                     onChange={(e) => handleChange("firstName", e.target.value)}
                     placeholder="First Name"
                     className={`w-full px-3 py-2 text-xs rounded-lg border focus:ring-2 focus:ring-[#580011] focus:outline-hidden ${
-                      errors.firstName ? "border-rose-500 bg-rose-50" : "border-slate-300"
+                      errors.firstName
+                        ? "border-rose-500 bg-rose-50"
+                        : "border-slate-300"
                     }`}
                   />
                   {errors.firstName && (
@@ -444,7 +507,9 @@ export default function CitizenCreateWizard() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Middle Name</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Middle Name
+                  </label>
                   <input
                     type="text"
                     value={formData.middleName}
@@ -464,7 +529,9 @@ export default function CitizenCreateWizard() {
                     onChange={(e) => handleChange("lastName", e.target.value)}
                     placeholder="Last Name"
                     className={`w-full px-3 py-2 text-xs rounded-lg border focus:ring-2 focus:ring-[#580011] focus:outline-hidden ${
-                      errors.lastName ? "border-rose-500 bg-rose-50" : "border-slate-300"
+                      errors.lastName
+                        ? "border-rose-500 bg-rose-50"
+                        : "border-slate-300"
                     }`}
                   />
                   {errors.lastName && (
@@ -475,11 +542,15 @@ export default function CitizenCreateWizard() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Extension Name</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Extension Name
+                  </label>
                   <input
                     type="text"
                     value={formData.extensionName}
-                    onChange={(e) => handleChange("extensionName", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("extensionName", e.target.value)
+                    }
                     placeholder="E.G. SR., JR., II, III"
                     className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 uppercase focus:ring-2 focus:ring-[#580011] focus:outline-hidden"
                   />
@@ -496,7 +567,9 @@ export default function CitizenCreateWizard() {
                     value={formData.birthDate}
                     onChange={handleDobChange}
                     className={`w-full px-3 py-2 text-xs rounded-lg border focus:ring-2 focus:ring-[#580011] focus:outline-hidden ${
-                      errors.birthDate ? "border-rose-500 bg-rose-50" : "border-slate-300"
+                      errors.birthDate
+                        ? "border-rose-500 bg-rose-50"
+                        : "border-slate-300"
                     }`}
                   />
                   {errors.birthDate && (
@@ -507,11 +580,17 @@ export default function CitizenCreateWizard() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Auto-calculated Age</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Auto-calculated Age
+                  </label>
                   <input
                     type="text"
                     readOnly
-                    value={formData.birthDate ? `${formData.age} years old` : "Select birthdate"}
+                    value={
+                      formData.birthDate
+                        ? `${formData.age} years old`
+                        : "Select birthdate"
+                    }
                     className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-slate-100 text-slate-700 font-bold"
                   />
                 </div>
@@ -526,7 +605,9 @@ export default function CitizenCreateWizard() {
                     onChange={(e) => handleChange("birthPlace", e.target.value)}
                     placeholder="City / Municipality / Province of Birth"
                     className={`w-full px-3 py-2 text-xs rounded-lg border focus:ring-2 focus:ring-[#580011] focus:outline-hidden ${
-                      errors.birthPlace ? "border-rose-500 bg-rose-50" : "border-slate-300"
+                      errors.birthPlace
+                        ? "border-rose-500 bg-rose-50"
+                        : "border-slate-300"
                     }`}
                   />
                 </div>
@@ -553,7 +634,9 @@ export default function CitizenCreateWizard() {
                   </label>
                   <select
                     value={formData.civilStatus}
-                    onChange={(e) => handleChange("civilStatus", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("civilStatus", e.target.value)
+                    }
                     className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-[#580011] focus:outline-hidden"
                   >
                     <option value="Single">Single</option>
@@ -566,11 +649,14 @@ export default function CitizenCreateWizard() {
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Highest Educational Attainment <span className="text-rose-600">*</span>
+                    Highest Educational Attainment{" "}
+                    <span className="text-rose-600">*</span>
                   </label>
                   <select
                     value={formData.educationalAttainment}
-                    onChange={(e) => handleChange("educationalAttainment", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("educationalAttainment", e.target.value)
+                    }
                     className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-[#580011] focus:outline-hidden"
                   >
                     <option value="Elementary">Elementary</option>
@@ -591,7 +677,9 @@ export default function CitizenCreateWizard() {
                   <input
                     type="text"
                     value={formData.educationalStatus}
-                    onChange={(e) => handleChange("educationalStatus", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("educationalStatus", e.target.value)
+                    }
                     placeholder="e.g., Graduate, Undergraduate"
                     className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#580011] focus:outline-hidden"
                   />
@@ -617,7 +705,9 @@ export default function CitizenCreateWizard() {
                   <input
                     type="text"
                     value={formData.philsysNumber}
-                    onChange={(e) => handleChange("philsysNumber", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("philsysNumber", e.target.value)
+                    }
                     placeholder="0000-0000-0000-0000"
                     className="w-full px-3 py-2 text-xs font-mono rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#580011] focus:outline-hidden"
                   />
@@ -631,7 +721,9 @@ export default function CitizenCreateWizard() {
             <div className="space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Email Address
+                  </label>
                   <input
                     type="email"
                     value={formData.email}
@@ -648,10 +740,14 @@ export default function CitizenCreateWizard() {
                   <input
                     type="text"
                     value={formData.mobileNumber}
-                    onChange={(e) => handleChange("mobileNumber", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("mobileNumber", e.target.value)
+                    }
                     placeholder="09158541583"
                     className={`w-full px-3 py-2 text-xs rounded-lg border focus:ring-2 focus:ring-[#580011] focus:outline-hidden ${
-                      errors.mobileNumber ? "border-rose-500 bg-rose-50" : "border-slate-300"
+                      errors.mobileNumber
+                        ? "border-rose-500 bg-rose-50"
+                        : "border-slate-300"
                     }`}
                   />
                   {errors.mobileNumber && (
@@ -662,11 +758,15 @@ export default function CitizenCreateWizard() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Telephone Number</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Telephone Number
+                  </label>
                   <input
                     type="text"
                     value={formData.telephoneNumber}
-                    onChange={(e) => handleChange("telephoneNumber", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("telephoneNumber", e.target.value)
+                    }
                     placeholder="(02) 8123-4567"
                     className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#580011] focus:outline-hidden"
                   />
@@ -683,9 +783,15 @@ export default function CitizenCreateWizard() {
                     onChange={(e) => handleChange("region", e.target.value)}
                     className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-[#580011] focus:outline-hidden"
                   >
-                    <option value="NCR - National Capital Region">NCR - National Capital Region</option>
-                    <option value="Region III - Central Luzon">Region III - Central Luzon</option>
-                    <option value="Region IV-A - CALABARZON">Region IV-A - CALABARZON</option>
+                    <option value="NCR - National Capital Region">
+                      NCR - National Capital Region
+                    </option>
+                    <option value="Region III - Central Luzon">
+                      Region III - Central Luzon
+                    </option>
+                    <option value="Region IV-A - CALABARZON">
+                      Region IV-A - CALABARZON
+                    </option>
                   </select>
                 </div>
 
@@ -727,9 +833,15 @@ export default function CitizenCreateWizard() {
                     onChange={(e) => handleChange("barangay", e.target.value)}
                     className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-[#580011] focus:outline-hidden"
                   >
-                    <option value="Barangay Sta. Lucia">Barangay Sta. Lucia</option>
-                    <option value="Barangay Greater Lagro">Barangay Greater Lagro</option>
-                    <option value="Barangay Pasong Putik">Barangay Pasong Putik</option>
+                    <option value="Barangay Sta. Lucia">
+                      Barangay Sta. Lucia
+                    </option>
+                    <option value="Barangay Greater Lagro">
+                      Barangay Greater Lagro
+                    </option>
+                    <option value="Barangay Pasong Putik">
+                      Barangay Pasong Putik
+                    </option>
                   </select>
                 </div>
               </div>
@@ -737,7 +849,8 @@ export default function CitizenCreateWizard() {
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    House / Block / Lot no. / Unit no. <span className="text-rose-600">*</span>
+                    House / Block / Lot no. / Unit no.{" "}
+                    <span className="text-rose-600">*</span>
                   </label>
                   <input
                     type="text"
@@ -745,7 +858,9 @@ export default function CitizenCreateWizard() {
                     onChange={(e) => handleChange("houseLotNo", e.target.value)}
                     placeholder="e.g., #15 Block 4 Lot 12"
                     className={`w-full px-3 py-2 text-xs rounded-lg border focus:ring-2 focus:ring-[#580011] focus:outline-hidden ${
-                      errors.houseLotNo ? "border-rose-500 bg-rose-50" : "border-slate-300"
+                      errors.houseLotNo
+                        ? "border-rose-500 bg-rose-50"
+                        : "border-slate-300"
                     }`}
                   />
                 </div>
@@ -760,17 +875,23 @@ export default function CitizenCreateWizard() {
                     onChange={(e) => handleChange("street", e.target.value)}
                     placeholder="e.g., Sta. Lucia St."
                     className={`w-full px-3 py-2 text-xs rounded-lg border focus:ring-2 focus:ring-[#580011] focus:outline-hidden ${
-                      errors.street ? "border-rose-500 bg-rose-50" : "border-slate-300"
+                      errors.street
+                        ? "border-rose-500 bg-rose-50"
+                        : "border-slate-300"
                     }`}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Subdivision / Village</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Subdivision / Village
+                  </label>
                   <input
                     type="text"
                     value={formData.subdivision}
-                    onChange={(e) => handleChange("subdivision", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("subdivision", e.target.value)
+                    }
                     placeholder="e.g., Doña Carmen Subd."
                     className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:ring-2 focus:ring-[#580011] focus:outline-hidden"
                   />
@@ -784,7 +905,9 @@ export default function CitizenCreateWizard() {
             <div className="space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Blood Type</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Blood Type
+                  </label>
                   <select
                     value={formData.bloodType}
                     onChange={(e) => handleChange("bloodType", e.target.value)}
@@ -802,7 +925,9 @@ export default function CitizenCreateWizard() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Weight (Kilograms)</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Weight (Kilograms)
+                  </label>
                   <input
                     type="number"
                     value={formData.weightKg}
@@ -813,7 +938,9 @@ export default function CitizenCreateWizard() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Height (Feet)</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Height (Feet)
+                  </label>
                   <input
                     type="text"
                     value={formData.heightFt}
@@ -824,7 +951,9 @@ export default function CitizenCreateWizard() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Complexion</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Complexion
+                  </label>
                   <input
                     type="text"
                     value={formData.complexion}
@@ -842,7 +971,9 @@ export default function CitizenCreateWizard() {
                   </label>
                   <select
                     value={formData.citizenship}
-                    onChange={(e) => handleChange("citizenship", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("citizenship", e.target.value)
+                    }
                     className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-[#580011] focus:outline-hidden"
                   >
                     <option value="Filipino">Filipino</option>
@@ -853,7 +984,9 @@ export default function CitizenCreateWizard() {
                     <input
                       type="text"
                       value={formData.otherCitizenship}
-                      onChange={(e) => handleChange("otherCitizenship", e.target.value)}
+                      onChange={(e) =>
+                        handleChange("otherCitizenship", e.target.value)
+                      }
                       placeholder="If Other, please specify"
                       className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 mt-2 focus:ring-2 focus:ring-[#580011]"
                     />
@@ -881,7 +1014,9 @@ export default function CitizenCreateWizard() {
                     <input
                       type="text"
                       value={formData.otherEthnicity}
-                      onChange={(e) => handleChange("otherEthnicity", e.target.value)}
+                      onChange={(e) =>
+                        handleChange("otherEthnicity", e.target.value)
+                      }
                       placeholder="If Other, please specify"
                       className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 mt-2 focus:ring-2 focus:ring-[#580011]"
                     />
@@ -900,8 +1035,12 @@ export default function CitizenCreateWizard() {
                     <option value="Roman Catholic">Roman Catholic</option>
                     <option value="Islam">Islam</option>
                     <option value="Iglesia ni Cristo">Iglesia ni Cristo</option>
-                    <option value="Christian / Protestant">Christian / Protestant</option>
-                    <option value="Seventh-day Adventist">Seventh-day Adventist</option>
+                    <option value="Christian / Protestant">
+                      Christian / Protestant
+                    </option>
+                    <option value="Seventh-day Adventist">
+                      Seventh-day Adventist
+                    </option>
                     <option value="Aglipayan">Aglipayan</option>
                     <option value="Other">Other (Specify below)</option>
                   </select>
@@ -909,7 +1048,9 @@ export default function CitizenCreateWizard() {
                     <input
                       type="text"
                       value={formData.otherReligion}
-                      onChange={(e) => handleChange("otherReligion", e.target.value)}
+                      onChange={(e) =>
+                        handleChange("otherReligion", e.target.value)
+                      }
                       placeholder="If Other, please specify"
                       className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 mt-2 focus:ring-2 focus:ring-[#580011]"
                     />
@@ -924,7 +1065,9 @@ export default function CitizenCreateWizard() {
                   </label>
                   <select
                     value={formData.roleInFamily}
-                    onChange={(e) => handleChange("roleInFamily", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("roleInFamily", e.target.value)
+                    }
                     className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-[#580011] focus:outline-hidden"
                   >
                     <option value="Head">Head of Family</option>
@@ -933,21 +1076,25 @@ export default function CitizenCreateWizard() {
                     <option value="Parent">Parent</option>
                     <option value="Sibling">Sibling</option>
                     <option value="Relative">Relative</option>
-
                   </select>
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Mother's Maiden Name <span className="text-rose-600">*</span>
+                    Mother&apos;s Maiden Name{" "}
+                    <span className="text-rose-600">*</span>
                   </label>
                   <input
                     type="text"
                     value={formData.mothersMaidenName}
-                    onChange={(e) => handleChange("mothersMaidenName", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("mothersMaidenName", e.target.value)
+                    }
                     placeholder="First Name, Middle Name, Last Name"
                     className={`w-full px-3 py-2 text-xs rounded-lg border focus:ring-2 focus:ring-[#580011] focus:outline-hidden ${
-                      errors.mothersMaidenName ? "border-rose-500 bg-rose-50" : "border-slate-300"
+                      errors.mothersMaidenName
+                        ? "border-rose-500 bg-rose-50"
+                        : "border-slate-300"
                     }`}
                   />
                 </div>
@@ -955,13 +1102,20 @@ export default function CitizenCreateWizard() {
 
               {/* Voter Registration Checkboxes */}
               <div className="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-3">
-                <span className="text-xs font-bold text-slate-900 block mb-1">Voter Registration Status</span>
+                <span className="text-xs font-bold text-slate-900 block mb-1">
+                  Voter Registration Status
+                </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <label className="flex items-center gap-2.5 cursor-pointer text-xs text-slate-800">
                     <input
                       type="checkbox"
                       checked={formData.isRegisteredResidentVoter}
-                      onChange={(e) => handleChange("isRegisteredResidentVoter", e.target.checked)}
+                      onChange={(e) =>
+                        handleChange(
+                          "isRegisteredResidentVoter",
+                          e.target.checked,
+                        )
+                      }
                       className="rounded text-[#580011] focus:ring-[#580011] h-4 w-4"
                     />
                     <span>Registered Resident Voter (Barangay Sta. Lucia)</span>
@@ -971,7 +1125,12 @@ export default function CitizenCreateWizard() {
                     <input
                       type="checkbox"
                       checked={formData.isRegisteredNonResidentVoter}
-                      onChange={(e) => handleChange("isRegisteredNonResidentVoter", e.target.checked)}
+                      onChange={(e) =>
+                        handleChange(
+                          "isRegisteredNonResidentVoter",
+                          e.target.checked,
+                        )
+                      }
                       className="rounded text-[#580011] focus:ring-[#580011] h-4 w-4"
                     />
                     <span>Registered voter, but not a resident</span>
@@ -985,7 +1144,8 @@ export default function CitizenCreateWizard() {
           {currentStep === 4 && (
             <div className="space-y-5">
               <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900">
-                Check all applicable sectors for targeted social service programs, benefits, and demographic profiling.
+                Check all applicable sectors for targeted social service
+                programs, benefits, and demographic profiling.
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1038,7 +1198,9 @@ export default function CitizenCreateWizard() {
                     <Upload className="h-8 w-8" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-slate-900">Upload Citizen Profile Photo</h4>
+                    <h4 className="text-sm font-bold text-slate-900">
+                      Upload Citizen Profile Photo
+                    </h4>
                     <p className="text-xs text-slate-500 mt-1">
                       PNG, JPG, or WEBP up to 10MB limit.
                     </p>
@@ -1053,7 +1215,9 @@ export default function CitizenCreateWizard() {
                     />
                   </label>
                   {errors.photoUrl && (
-                    <p className="text-xs text-rose-600 font-medium">{errors.photoUrl}</p>
+                    <p className="text-xs text-rose-600 font-medium">
+                      {errors.photoUrl}
+                    </p>
                   )}
                 </div>
 
@@ -1087,14 +1251,36 @@ export default function CitizenCreateWizard() {
                   Registration Summary Audit
                 </h4>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-slate-700 font-mono text-[11px]">
-                  <div>Name: <strong>{formData.firstName} {formData.lastName}</strong></div>
-                  <div>Sex: <strong>{formData.sex}</strong></div>
-                  <div>Age: <strong>{formData.age} yrs</strong></div>
-                  <div>Civil Status: <strong>{formData.civilStatus}</strong></div>
-                  <div>Phone: <strong>{formData.mobileNumber}</strong></div>
-                  <div>Address: <strong>{formData.street}, {formData.barangay}</strong></div>
-                  <div>Family Role: <strong>{formData.roleInFamily}</strong></div>
-                  <div>Sectors: <strong>{formData.sectors.length} selected</strong></div>
+                  <div>
+                    Name:{" "}
+                    <strong>
+                      {formData.firstName} {formData.lastName}
+                    </strong>
+                  </div>
+                  <div>
+                    Sex: <strong>{formData.sex}</strong>
+                  </div>
+                  <div>
+                    Age: <strong>{formData.age} yrs</strong>
+                  </div>
+                  <div>
+                    Civil Status: <strong>{formData.civilStatus}</strong>
+                  </div>
+                  <div>
+                    Phone: <strong>{formData.mobileNumber}</strong>
+                  </div>
+                  <div>
+                    Address:{" "}
+                    <strong>
+                      {formData.street}, {formData.barangay}
+                    </strong>
+                  </div>
+                  <div>
+                    Family Role: <strong>{formData.roleInFamily}</strong>
+                  </div>
+                  <div>
+                    Sectors: <strong>{formData.sectors.length} selected</strong>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1127,7 +1313,9 @@ export default function CitizenCreateWizard() {
                 disabled={isSubmitting}
                 className="px-6 py-2.5 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition-colors shadow-md flex items-center gap-2"
               >
-                {isSubmitting ? "Submitting Registration..." : "Submit Registration"}
+                {isSubmitting
+                  ? "Submitting Registration..."
+                  : "Submit Registration"}
               </button>
             )}
           </div>

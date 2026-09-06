@@ -1,22 +1,17 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useBams } from "./BamsContext";
-import { IssuanceType, IssuedItem, PropertyIssuance } from "./types";
+import { IssuanceType, IssuedItem } from "./types";
 import {
   FileUp,
   Plus,
   Search,
-  UserCheck,
   Building,
-  CheckCircle2,
-  Clock,
-  Layers,
   X,
   Sparkles,
   ShoppingBag,
   Trash2,
-  FileText,
 } from "lucide-react";
 
 export default function FormE6Issuances({
@@ -35,7 +30,9 @@ export default function FormE6Issuances({
   // Form State
   const [issuanceType, setIssuanceType] = useState<IssuanceType>("PAR");
   const [requestingOffice, setRequestingOffice] = useState("BPOC / Tanod Desk");
-  const [issuedDate, setIssuedDate] = useState(new Date().toISOString().split("T")[0]);
+  const [issuedDate, setIssuedDate] = useState(
+    new Date().toISOString().split("T")[0],
+  );
   const [issuedBy, setIssuedBy] = useState("Property Custodian Alan Poe");
   const [receivedBy, setReceivedBy] = useState("");
   const [contactNumber, setContactNumber] = useState("");
@@ -49,13 +46,19 @@ export default function FormE6Issuances({
   const [currentQty, setCurrentQty] = useState<number>(1);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
-  useEffect(() => {
-    if (assets.length > 0 && !currentAssetId) {
+  const [hasInitializedAsset, setHasInitializedAsset] = useState(false);
+  if (!hasInitializedAsset && assets.length > 0) {
+    setHasInitializedAsset(true);
+    if (!currentAssetId) {
       setCurrentAssetId(assets[0].id);
     }
-  }, [assets, currentAssetId]);
+  }
 
-  useEffect(() => {
+  const [prevSelectedAssetIdFromE5, setPrevSelectedAssetIdFromE5] = useState<
+    string | undefined
+  >(selectedAssetIdFromE5);
+  if (selectedAssetIdFromE5 !== prevSelectedAssetIdFromE5) {
+    setPrevSelectedAssetIdFromE5(selectedAssetIdFromE5);
     if (selectedAssetIdFromE5) {
       const ast = assets.find((a) => a.id === selectedAssetIdFromE5);
       if (ast) {
@@ -72,7 +75,7 @@ export default function FormE6Issuances({
       }
       setIsModalOpen(true);
     }
-  }, [selectedAssetIdFromE5, assets]);
+  }
 
   const handleOpenModal = () => {
     setIssuanceType("PAR");
@@ -136,10 +139,13 @@ export default function FormE6Issuances({
     e.preventDefault();
     const newErrors: { [key: string]: string } = {};
 
-    if (!requestingOffice.trim()) newErrors.requestingOffice = "Requesting Office is required";
-    if (!receivedBy.trim()) newErrors.receivedBy = "Received By (Recipient) is required";
+    if (!requestingOffice.trim())
+      newErrors.requestingOffice = "Requesting Office is required";
+    if (!receivedBy.trim())
+      newErrors.receivedBy = "Received By (Recipient) is required";
     if (!purpose.trim()) newErrors.purpose = "Purpose is required";
-    if (selectedItems.length === 0) newErrors.items = "At least 1 item must be selected from E5 Assets";
+    if (selectedItems.length === 0)
+      newErrors.items = "At least 1 item must be selected from E5 Assets";
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -210,7 +216,8 @@ export default function FormE6Issuances({
             Issuance of Property & Equipment (PAR / ICS / RIS)
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Issue barangay inventory equipment (linked to E5 assets) with Property Acknowledgment Receipts (PAR) or Custodian Slips (ICS).
+            Issue barangay inventory equipment (linked to E5 assets) with
+            Property Acknowledgment Receipts (PAR) or Custodian Slips (ICS).
           </p>
         </div>
 
@@ -225,28 +232,42 @@ export default function FormE6Issuances({
       {/* Stats Summary */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Issuances</span>
-          <div className="text-2xl font-black text-slate-900 mt-1">{issuances.length}</div>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            Total Issuances
+          </span>
+          <div className="text-2xl font-black text-slate-900 mt-1">
+            {issuances.length}
+          </div>
           <span className="text-[11px] text-slate-500">Issued Slips</span>
         </div>
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#580011]">PAR Slips (PPE)</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-[#580011]">
+            PAR Slips (PPE)
+          </span>
           <div className="text-2xl font-black text-[#580011] mt-1">
             {issuances.filter((i) => i.issuanceType === "PAR").length}
           </div>
           <span className="text-[11px] text-slate-500">Property Receipts</span>
         </div>
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600">ICS Slips (Semi)</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600">
+            ICS Slips (Semi)
+          </span>
           <div className="text-2xl font-black text-amber-700 mt-1">
             {issuances.filter((i) => i.issuanceType === "ICS").length}
           </div>
           <span className="text-[11px] text-slate-500">Custodian Slips</span>
         </div>
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-purple-600">Available E5 Assets</span>
-          <div className="text-2xl font-black text-purple-700 mt-1">{assets.length}</div>
-          <span className="text-[11px] text-slate-500">In Master Inventory</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-purple-600">
+            Available E5 Assets
+          </span>
+          <div className="text-2xl font-black text-purple-700 mt-1">
+            {assets.length}
+          </div>
+          <span className="text-[11px] text-slate-500">
+            In Master Inventory
+          </span>
         </div>
       </div>
 
@@ -272,7 +293,9 @@ export default function FormE6Issuances({
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-slate-600 text-xs">Issuance Type:</span>
+          <span className="font-semibold text-slate-600 text-xs">
+            Issuance Type:
+          </span>
           <select
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
@@ -304,15 +327,25 @@ export default function FormE6Issuances({
             <tbody className="divide-y divide-slate-100">
               {filteredIssuances.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-slate-400 bg-slate-50/50">
+                  <td
+                    colSpan={7}
+                    className="py-8 text-center text-slate-400 bg-slate-50/50"
+                  >
                     <FileUp className="h-8 w-8 mx-auto mb-2 text-slate-300" />
-                    <p className="text-xs font-semibold text-slate-600">No Issuance Records Found</p>
-                    <p className="text-[11px] text-slate-400">Create a PAR, ICS, or RIS issuance form.</p>
+                    <p className="text-xs font-semibold text-slate-600">
+                      No Issuance Records Found
+                    </p>
+                    <p className="text-[11px] text-slate-400">
+                      Create a PAR, ICS, or RIS issuance form.
+                    </p>
                   </td>
                 </tr>
               ) : (
                 filteredIssuances.map((iss) => (
-                  <tr key={iss.id} className="hover:bg-slate-50/80 transition-colors">
+                  <tr
+                    key={iss.id}
+                    className="hover:bg-slate-50/80 transition-colors"
+                  >
                     <td className="py-3.5 px-4 font-mono font-bold text-[#580011] whitespace-nowrap">
                       {iss.issuanceNumber}
                     </td>
@@ -321,24 +354,36 @@ export default function FormE6Issuances({
                     </td>
                     <td className="py-3.5 px-4">
                       <div className="font-bold text-slate-900 text-xs flex items-center gap-1">
-                        <Building className="h-3.5 w-3.5 text-[#580011]" /> {iss.requestingOffice}
+                        <Building className="h-3.5 w-3.5 text-[#580011]" />{" "}
+                        {iss.requestingOffice}
                       </div>
-                      <p className="text-[11px] text-slate-500 line-clamp-1 mt-0.5">{iss.purpose}</p>
+                      <p className="text-[11px] text-slate-500 line-clamp-1 mt-0.5">
+                        {iss.purpose}
+                      </p>
                     </td>
                     <td className="py-3.5 px-4">
-                      <div className="font-semibold text-slate-800">{iss.receivedBy}</div>
+                      <div className="font-semibold text-slate-800">
+                        {iss.receivedBy}
+                      </div>
                       {iss.contactNumber && (
-                        <div className="text-[10px] text-slate-500 font-mono">{iss.contactNumber}</div>
+                        <div className="text-[10px] text-slate-500 font-mono">
+                          {iss.contactNumber}
+                        </div>
                       )}
                     </td>
                     <td className="py-3.5 px-4">
                       <div className="space-y-1">
                         {iss.items.map((item, idx) => (
-                          <div key={idx} className="text-[11px] flex items-center gap-1 text-slate-700">
+                          <div
+                            key={idx}
+                            className="text-[11px] flex items-center gap-1 text-slate-700"
+                          >
                             <span className="font-bold bg-purple-50 text-purple-700 px-1.5 py-0.2 rounded border border-purple-200">
                               x{item.quantityIssued} {item.unitOfMeasure}
                             </span>
-                            <span className="font-medium truncate max-w-xs">{item.itemName}</span>
+                            <span className="font-medium truncate max-w-xs">
+                              {item.itemName}
+                            </span>
                           </div>
                         ))}
                       </div>
@@ -364,10 +409,16 @@ export default function FormE6Issuances({
         </div>
         <div className="px-4 py-3 bg-slate-50 border-t border-slate-200 text-xs text-slate-500 flex justify-between items-center">
           <span>
-            Showing <strong className="text-slate-800">{filteredIssuances.length}</strong> of{" "}
-            <strong className="text-slate-800">{issuances.length}</strong> issuance records
+            Showing{" "}
+            <strong className="text-slate-800">
+              {filteredIssuances.length}
+            </strong>{" "}
+            of <strong className="text-slate-800">{issuances.length}</strong>{" "}
+            issuance records
           </span>
-          <span className="text-[10px] text-slate-400 font-mono">DILG BIMS Form E6 Compliant</span>
+          <span className="text-[10px] text-slate-400 font-mono">
+            DILG BIMS Form E6 Compliant
+          </span>
         </div>
       </div>
 
@@ -381,8 +432,12 @@ export default function FormE6Issuances({
                   <FileUp className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-base leading-tight">Create Property / Equipment Issuance</h3>
-                  <p className="text-xs text-rose-200">FORM E6: DILG Issuance Voucher (PAR / ICS / RIS)</p>
+                  <h3 className="font-extrabold text-base leading-tight">
+                    Create Property / Equipment Issuance
+                  </h3>
+                  <p className="text-xs text-rose-200">
+                    FORM E6: DILG Issuance Voucher (PAR / ICS / RIS)
+                  </p>
                 </div>
               </div>
               <button
@@ -393,7 +448,10 @@ export default function FormE6Issuances({
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto flex-1">
+            <form
+              onSubmit={handleSubmit}
+              className="p-6 space-y-4 overflow-y-auto flex-1"
+            >
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-1">
@@ -401,11 +459,17 @@ export default function FormE6Issuances({
                   </label>
                   <select
                     value={issuanceType}
-                    onChange={(e) => setIssuanceType(e.target.value as IssuanceType)}
+                    onChange={(e) =>
+                      setIssuanceType(e.target.value as IssuanceType)
+                    }
                     className="w-full text-xs p-2.5 bg-slate-50 border border-slate-300 rounded-lg font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#580011]"
                   >
-                    <option value="PAR">PAR - Property Acknowledgment Receipt (PPE)</option>
-                    <option value="ICS">ICS - Inventory Custodian Slip (Semi-Exp)</option>
+                    <option value="PAR">
+                      PAR - Property Acknowledgment Receipt (PPE)
+                    </option>
+                    <option value="ICS">
+                      ICS - Inventory Custodian Slip (Semi-Exp)
+                    </option>
                     <option value="RIS">RIS - Requisition & Issue Slip</option>
                   </select>
                 </div>
@@ -426,7 +490,9 @@ export default function FormE6Issuances({
                     }`}
                   />
                   {errors.requestingOffice && (
-                    <p className="text-[11px] text-rose-600 mt-0.5 font-medium">{errors.requestingOffice}</p>
+                    <p className="text-[11px] text-rose-600 mt-0.5 font-medium">
+                      {errors.requestingOffice}
+                    </p>
                   )}
                 </div>
 
@@ -472,7 +538,9 @@ export default function FormE6Issuances({
                     }`}
                   />
                   {errors.receivedBy && (
-                    <p className="text-[11px] text-rose-600 mt-0.5 font-medium">{errors.receivedBy}</p>
+                    <p className="text-[11px] text-rose-600 mt-0.5 font-medium">
+                      {errors.receivedBy}
+                    </p>
                   )}
                 </div>
 
@@ -506,7 +574,9 @@ export default function FormE6Issuances({
                   }`}
                 />
                 {errors.purpose && (
-                  <p className="text-[11px] text-rose-600 mt-0.5 font-medium">{errors.purpose}</p>
+                  <p className="text-[11px] text-rose-600 mt-0.5 font-medium">
+                    {errors.purpose}
+                  </p>
                 )}
               </div>
 
@@ -514,7 +584,8 @@ export default function FormE6Issuances({
               <div className="p-4 bg-purple-50/70 border border-purple-200 rounded-xl space-y-3">
                 <div className="flex items-center justify-between border-b border-purple-200 pb-2">
                   <span className="text-xs font-extrabold text-purple-950 flex items-center gap-1.5">
-                    <ShoppingBag className="h-4 w-4 text-purple-700" /> Multi-Item Selector (Linked to FORM E5 Assets)
+                    <ShoppingBag className="h-4 w-4 text-purple-700" />{" "}
+                    Multi-Item Selector (Linked to FORM E5 Assets)
                   </span>
                   <span className="text-[10px] font-bold text-purple-800">
                     {selectedItems.length} items added to slip
@@ -534,7 +605,8 @@ export default function FormE6Issuances({
                     >
                       {assets.map((a) => (
                         <option key={a.id} value={a.id}>
-                          {a.uacsCode} - {a.itemName} (Avail: {a.quantity} {a.unitOfMeasure})
+                          {a.uacsCode} - {a.itemName} (Avail: {a.quantity}{" "}
+                          {a.unitOfMeasure})
                         </option>
                       ))}
                     </select>
@@ -548,7 +620,9 @@ export default function FormE6Issuances({
                       type="number"
                       min="1"
                       value={currentQty}
-                      onChange={(e) => setCurrentQty(parseInt(e.target.value) || 1)}
+                      onChange={(e) =>
+                        setCurrentQty(parseInt(e.target.value) || 1)
+                      }
                       className="w-full text-xs p-2 bg-white border border-purple-300 rounded-lg font-bold text-slate-900 focus:outline-none"
                     />
                   </div>
@@ -564,14 +638,23 @@ export default function FormE6Issuances({
                   </div>
                 </div>
 
-                {errors.itemQty && <p className="text-[11px] text-rose-600 font-medium">{errors.itemQty}</p>}
-                {errors.items && <p className="text-[11px] text-rose-600 font-bold">{errors.items}</p>}
+                {errors.itemQty && (
+                  <p className="text-[11px] text-rose-600 font-medium">
+                    {errors.itemQty}
+                  </p>
+                )}
+                {errors.items && (
+                  <p className="text-[11px] text-rose-600 font-bold">
+                    {errors.items}
+                  </p>
+                )}
 
                 {/* Selected Items List */}
                 <div className="space-y-1.5 pt-2">
                   {selectedItems.length === 0 ? (
                     <div className="text-center py-4 text-purple-400 text-xs italic">
-                      No items selected yet. Choose an asset above and click &quot;Add&quot;.
+                      No items selected yet. Choose an asset above and click
+                      &quot;Add&quot;.
                     </div>
                   ) : (
                     selectedItems.map((item) => (
@@ -583,7 +666,9 @@ export default function FormE6Issuances({
                           <span className="font-mono font-bold text-[#580011] text-[10px]">
                             {item.uacsCode}
                           </span>
-                          <span className="font-bold text-slate-800">{item.itemName}</span>
+                          <span className="font-bold text-slate-800">
+                            {item.itemName}
+                          </span>
                         </div>
 
                         <div className="flex items-center gap-3">
@@ -616,7 +701,8 @@ export default function FormE6Issuances({
                   type="submit"
                   className="px-5 py-2 rounded-lg bg-[#580011] hover:bg-[#3D000C] text-white text-xs font-bold shadow-md cursor-pointer flex items-center gap-1.5"
                 >
-                  <Sparkles className="h-4 w-4 text-[#E5A623]" /> Generate Issuance Voucher
+                  <Sparkles className="h-4 w-4 text-[#E5A623]" /> Generate
+                  Issuance Voucher
                 </button>
               </div>
             </form>

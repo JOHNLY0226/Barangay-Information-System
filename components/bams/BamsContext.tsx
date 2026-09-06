@@ -1,6 +1,13 @@
 "use client";
 
-import React, { createContext, useContext, useState, ReactNode } from "react";
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useRef,
+  useCallback,
+  ReactNode,
+} from "react";
 import {
   BarangayProperty,
   PropertyLocation,
@@ -18,7 +25,8 @@ const initialProperties: BarangayProperty[] = [
     id: "prop-1",
     propertyCode: "PROP-2026-001",
     name: "Barangay Sta. Lucia Multipurpose Complex Hall",
-    description: "Main administrative building housing Barangay Hall, Sangguniang Session Room, and Emergency Desk.",
+    description:
+      "Main administrative building housing Barangay Hall, Sangguniang Session Room, and Emergency Desk.",
     type: "Infrastructure - Vertical",
     status: "Operational",
     category: "Peace & Order & Safety",
@@ -29,7 +37,8 @@ const initialProperties: BarangayProperty[] = [
     id: "prop-2",
     propertyCode: "PROP-2026-002",
     name: "San Antonio Flood Control Dike & Pumping Station",
-    description: "Concrete flood embankment dike with automated submersible pump station along Tullahan tributary.",
+    description:
+      "Concrete flood embankment dike with automated submersible pump station along Tullahan tributary.",
     type: "Infrastructure - Water",
     status: "Under Maintenance",
     category: "Disaster Preparedness",
@@ -40,7 +49,8 @@ const initialProperties: BarangayProperty[] = [
     id: "prop-3",
     propertyCode: "PROP-2026-003",
     name: "Toyota Hilux Rescue & Patrol Vehicle #1",
-    description: "4x4 Emergency Response unit equipped with siren, emergency lights, and rescue equipment.",
+    description:
+      "4x4 Emergency Response unit equipped with siren, emergency lights, and rescue equipment.",
     type: "Non-Infrastructure - Motor Vehicle",
     status: "Operational",
     category: "Disaster Preparedness",
@@ -51,7 +61,8 @@ const initialProperties: BarangayProperty[] = [
     id: "prop-4",
     propertyCode: "PROP-2026-004",
     name: "Barangay Central CCTV Monitoring Grid Server",
-    description: "High-definition 32-channel NVR server and wall display matrix located at BPOC Command Center.",
+    description:
+      "High-definition 32-channel NVR server and wall display matrix located at BPOC Command Center.",
     type: "Non-Infrastructure - ICT Equipment",
     status: "Operational",
     category: "Peace & Order & Safety",
@@ -62,7 +73,8 @@ const initialProperties: BarangayProperty[] = [
     id: "prop-5",
     propertyCode: "PROP-2026-005",
     name: "Barangay Evacuation Center Annex (Zone 4)",
-    description: "Covered sports complex designated as primary evacuation site during typhoon alerts.",
+    description:
+      "Covered sports complex designated as primary evacuation site during typhoon alerts.",
     type: "Infrastructure - Vertical",
     status: "Available",
     category: "Disaster Preparedness",
@@ -79,7 +91,8 @@ const initialLocations: PropertyLocation[] = [
     propertyName: "Barangay Sta. Lucia Multipurpose Complex Hall",
     latitude: 14.7012,
     longitude: 121.0543,
-    exactLocation: "123 Katipunan Ave. cor. Regalado Hwy, Brgy. Sta. Lucia, District V, Quezon City",
+    exactLocation:
+      "123 Katipunan Ave. cor. Regalado Hwy, Brgy. Sta. Lucia, District V, Quezon City",
     geotagSource: "map_picker",
     updatedAt: "2026-01-12",
   },
@@ -89,9 +102,11 @@ const initialLocations: PropertyLocation[] = [
     propertyName: "San Antonio Flood Control Dike & Pumping Station",
     latitude: 14.7058,
     longitude: 121.0589,
-    exactLocation: "Block 14 Riverside Drive, San Antonio Area, Brgy. Sta. Lucia, Quezon City",
+    exactLocation:
+      "Block 14 Riverside Drive, San Antonio Area, Brgy. Sta. Lucia, Quezon City",
     geotagSource: "geotagged_photo",
-    geotaggedPhotoUrl: "https://images.unsplash.com/photo-1541888946425-d0fbb186a5b3?auto=format&fit=crop&w=400&q=80",
+    geotaggedPhotoUrl:
+      "https://images.unsplash.com/photo-1541888946425-d0fbb186a5b3?auto=format&fit=crop&w=400&q=80",
     updatedAt: "2026-02-16",
   },
   {
@@ -99,8 +114,9 @@ const initialLocations: PropertyLocation[] = [
     propertyId: "prop-3",
     propertyName: "Toyota Hilux Rescue & Patrol Vehicle #1",
     latitude: 14.7025,
-    longitude: 121.0520,
-    exactLocation: "Barangay Motorpool Annex, Quirino Highway, Brgy. Sta. Lucia, Quezon City",
+    longitude: 121.052,
+    exactLocation:
+      "Barangay Motorpool Annex, Quirino Highway, Brgy. Sta. Lucia, Quezon City",
     geotagSource: "manual",
     updatedAt: "2026-03-02",
   },
@@ -165,7 +181,8 @@ const initialAirReports: AIRReport[] = [
     approvedBy: "Punong Barangay Juan Dela Cruz",
     inspectedDate: "2026-02-10",
     acceptedDate: "2026-02-11",
-    remarks: "All 15 Motorola VHF radios delivered in factory sealed boxes with charger docks.",
+    remarks:
+      "All 15 Motorola VHF radios delivered in factory sealed boxes with charger docks.",
   },
   {
     id: "air-2",
@@ -193,7 +210,8 @@ const initialAssets: BarangayAsset[] = [
     quantity: 15,
     unitPrice: 8500,
     totalValuation: 127500,
-    description: "VHF Heavy-duty waterproof handheld radios for Tanod and Rescue teams.",
+    description:
+      "VHF Heavy-duty waterproof handheld radios for Tanod and Rescue teams.",
     dateAdded: "2026-02-12",
   },
   {
@@ -205,7 +223,8 @@ const initialAssets: BarangayAsset[] = [
     quantity: 3,
     unitPrice: 45000,
     totalValuation: 135000,
-    description: "Heavy discharge flood control pump with diesel generator bypass.",
+    description:
+      "Heavy discharge flood control pump with diesel generator bypass.",
     dateAdded: "2026-02-18",
   },
   {
@@ -217,7 +236,8 @@ const initialAssets: BarangayAsset[] = [
     quantity: 25,
     unitPrice: 2400,
     totalValuation: 60000,
-    description: "Aluminum alloy emergency rescue folding stretchers with safety straps.",
+    description:
+      "Aluminum alloy emergency rescue folding stretchers with safety straps.",
     dateAdded: "2026-03-05",
   },
   {
@@ -245,7 +265,8 @@ const initialIssuances: PropertyIssuance[] = [
     issuedBy: "Property Custodian Alan Poe",
     receivedBy: "Chief Officer Mario Santos",
     contactNumber: "0919-111-2233",
-    purpose: "Nightly Barangay peace and order patrol operations in Zone 1 to 5.",
+    purpose:
+      "Nightly Barangay peace and order patrol operations in Zone 1 to 5.",
     items: [
       {
         assetId: "asset-1",
@@ -300,7 +321,8 @@ const initialReturns: PropertyReturn[] = [
         conditionStatus: "Good Condition",
       },
     ],
-    reasonForReturn: "Post-typhoon drill cleanup and storage back to central warehouse.",
+    reasonForReturn:
+      "Post-typhoon drill cleanup and storage back to central warehouse.",
   },
 ];
 
@@ -315,54 +337,90 @@ interface BamsContextType {
   toasts: ToastMessage[];
 
   // Actions
-  addProperty: (prop: Omit<BarangayProperty, "id" | "propertyCode" | "dateAdded">) => void;
-  updatePropertyStatus: (id: string, status: BarangayProperty["status"]) => void;
+  addProperty: (
+    prop: Omit<BarangayProperty, "id" | "propertyCode" | "dateAdded">,
+  ) => void;
+  updatePropertyStatus: (
+    id: string,
+    status: BarangayProperty["status"],
+  ) => void;
   deleteProperty: (id: string) => void;
 
   saveLocation: (loc: Omit<PropertyLocation, "id" | "updatedAt">) => void;
 
-  addSupplier: (sup: Omit<BarangaySupplier, "id" | "supplierCode" | "dateRegistered">) => void;
+  addSupplier: (
+    sup: Omit<BarangaySupplier, "id" | "supplierCode" | "dateRegistered">,
+  ) => void;
   toggleSupplierActive: (id: string) => void;
 
   addAIRReport: (air: Omit<AIRReport, "id" | "airNumber">) => void;
 
-  addAsset: (asset: Omit<BarangayAsset, "id" | "totalValuation" | "dateAdded">) => void;
-  updateAsset: (id: string, asset: Omit<BarangayAsset, "id" | "totalValuation" | "dateAdded">) => void;
+  addAsset: (
+    asset: Omit<BarangayAsset, "id" | "totalValuation" | "dateAdded">,
+  ) => void;
+  updateAsset: (
+    id: string,
+    asset: Omit<BarangayAsset, "id" | "totalValuation" | "dateAdded">,
+  ) => void;
 
-  addIssuance: (iss: Omit<PropertyIssuance, "id" | "issuanceNumber" | "status">) => void;
+  addIssuance: (
+    iss: Omit<PropertyIssuance, "id" | "issuanceNumber" | "status">,
+  ) => void;
 
   addReturn: (ret: Omit<PropertyReturn, "id" | "returnNumber">) => void;
 
-  showToast: (title: string, message: string, type?: ToastMessage["type"]) => void;
+  showToast: (
+    title: string,
+    message: string,
+    type?: ToastMessage["type"],
+  ) => void;
   removeToast: (id: string) => void;
 }
 
 const BamsContext = createContext<BamsContextType | undefined>(undefined);
 
-export const BamsProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [properties, setProperties] = useState<BarangayProperty[]>(initialProperties);
-  const [locations, setLocations] = useState<PropertyLocation[]>(initialLocations);
-  const [suppliers, setSuppliers] = useState<BarangaySupplier[]>(initialSuppliers);
+export const BamsProvider: React.FC<{ children: ReactNode }> = ({
+  children,
+}) => {
+  const [properties, setProperties] =
+    useState<BarangayProperty[]>(initialProperties);
+  const [locations, setLocations] =
+    useState<PropertyLocation[]>(initialLocations);
+  const [suppliers, setSuppliers] =
+    useState<BarangaySupplier[]>(initialSuppliers);
   const [airReports, setAirReports] = useState<AIRReport[]>(initialAirReports);
   const [assets, setAssets] = useState<BarangayAsset[]>(initialAssets);
-  const [issuances, setIssuances] = useState<PropertyIssuance[]>(initialIssuances);
+  const [issuances, setIssuances] =
+    useState<PropertyIssuance[]>(initialIssuances);
   const [returns, setReturns] = useState<PropertyReturn[]>(initialReturns);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
-  const showToast = (title: string, message: string, type: ToastMessage["type"] = "success") => {
-    const id = `toast-${Date.now()}-${Math.random().toString(36).substring(2, 5)}`;
-    setToasts((prev) => [...prev, { id, title, message, type }]);
-    setTimeout(() => {
-      removeToast(id);
-    }, 4500);
-  };
+  const toastIdRef = useRef(0);
 
-  const removeToast = (id: string) => {
+  const removeToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
-  };
+  }, []);
+
+  const showToast = useCallback(
+    (
+      title: string,
+      message: string,
+      type: ToastMessage["type"] = "success",
+    ) => {
+      toastIdRef.current += 1;
+      const id = `toast-${toastIdRef.current}`;
+      setToasts((prev) => [...prev, { id, title, message, type }]);
+      setTimeout(() => {
+        removeToast(id);
+      }, 4500);
+    },
+    [removeToast],
+  );
 
   // E1 Actions
-  const addProperty = (propData: Omit<BarangayProperty, "id" | "propertyCode" | "dateAdded">) => {
+  const addProperty = (
+    propData: Omit<BarangayProperty, "id" | "propertyCode" | "dateAdded">,
+  ) => {
     const count = properties.length + 1;
     const propertyCode = `PROP-2026-${count.toString().padStart(3, "0")}`;
     const newProp: BarangayProperty = {
@@ -372,12 +430,18 @@ export const BamsProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       dateAdded: new Date().toISOString().split("T")[0],
     };
     setProperties((prev) => [newProp, ...prev]);
-    showToast("Property Registered", `Added ${newProp.name} to E1 Property Registry.`);
+    showToast(
+      "Property Registered",
+      `Added ${newProp.name} to E1 Property Registry.`,
+    );
   };
 
-  const updatePropertyStatus = (id: string, status: BarangayProperty["status"]) => {
+  const updatePropertyStatus = (
+    id: string,
+    status: BarangayProperty["status"],
+  ) => {
     setProperties((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, status } : p))
+      prev.map((p) => (p.id === id ? { ...p, status } : p)),
     );
     showToast("Status Updated", "Property operational status updated.");
   };
@@ -388,14 +452,20 @@ export const BamsProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   // E2 Actions
-  const saveLocation = (locData: Omit<PropertyLocation, "id" | "updatedAt">) => {
+  const saveLocation = (
+    locData: Omit<PropertyLocation, "id" | "updatedAt">,
+  ) => {
     setLocations((prev) => {
       const existing = prev.find((l) => l.propertyId === locData.propertyId);
       if (existing) {
         return prev.map((l) =>
           l.propertyId === locData.propertyId
-            ? { ...locData, id: l.id, updatedAt: new Date().toISOString().split("T")[0] }
-            : l
+            ? {
+                ...locData,
+                id: l.id,
+                updatedAt: new Date().toISOString().split("T")[0],
+              }
+            : l,
         );
       } else {
         return [
@@ -408,11 +478,16 @@ export const BamsProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         ];
       }
     });
-    showToast("Location Geotagged", `Updated coordinates for ${locData.propertyName}.`);
+    showToast(
+      "Location Geotagged",
+      `Updated coordinates for ${locData.propertyName}.`,
+    );
   };
 
   // E3 Actions
-  const addSupplier = (supData: Omit<BarangaySupplier, "id" | "supplierCode" | "dateRegistered">) => {
+  const addSupplier = (
+    supData: Omit<BarangaySupplier, "id" | "supplierCode" | "dateRegistered">,
+  ) => {
     const count = suppliers.length + 1;
     const supplierCode = `SUP-2026-${count.toString().padStart(3, "0")}`;
     const newSup: BarangaySupplier = {
@@ -422,12 +497,15 @@ export const BamsProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       dateRegistered: new Date().toISOString().split("T")[0],
     };
     setSuppliers((prev) => [newSup, ...prev]);
-    showToast("Supplier Added", `Registered ${newSup.supplierName} in E3 Supplier Directory.`);
+    showToast(
+      "Supplier Added",
+      `Registered ${newSup.supplierName} in E3 Supplier Directory.`,
+    );
   };
 
   const toggleSupplierActive = (id: string) => {
     setSuppliers((prev) =>
-      prev.map((s) => (s.id === id ? { ...s, isActive: !s.isActive } : s))
+      prev.map((s) => (s.id === id ? { ...s, isActive: !s.isActive } : s)),
     );
   };
 
@@ -445,7 +523,9 @@ export const BamsProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   // E5 Actions
-  const addAsset = (assetData: Omit<BarangayAsset, "id" | "totalValuation" | "dateAdded">) => {
+  const addAsset = (
+    assetData: Omit<BarangayAsset, "id" | "totalValuation" | "dateAdded">,
+  ) => {
     const totalValuation = assetData.quantity * assetData.unitPrice;
     const newAsset: BarangayAsset = {
       ...assetData,
@@ -454,10 +534,16 @@ export const BamsProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       dateAdded: new Date().toISOString().split("T")[0],
     };
     setAssets((prev) => [newAsset, ...prev]);
-    showToast("Asset Added", `Added ${newAsset.itemName} with total valuation ₱${totalValuation.toLocaleString()}.`);
+    showToast(
+      "Asset Added",
+      `Added ${newAsset.itemName} with total valuation ₱${totalValuation.toLocaleString()}.`,
+    );
   };
 
-  const updateAsset = (id: string, assetData: Omit<BarangayAsset, "id" | "totalValuation" | "dateAdded">) => {
+  const updateAsset = (
+    id: string,
+    assetData: Omit<BarangayAsset, "id" | "totalValuation" | "dateAdded">,
+  ) => {
     const totalValuation = assetData.quantity * assetData.unitPrice;
     setAssets((prev) =>
       prev.map((a) =>
@@ -467,14 +553,16 @@ export const BamsProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
               ...assetData,
               totalValuation,
             }
-          : a
-      )
+          : a,
+      ),
     );
     showToast("Asset Updated", "Updated inventory record.");
   };
 
   // E6 Actions
-  const addIssuance = (issData: Omit<PropertyIssuance, "id" | "issuanceNumber" | "status">) => {
+  const addIssuance = (
+    issData: Omit<PropertyIssuance, "id" | "issuanceNumber" | "status">,
+  ) => {
     const count = issuances.length + 1;
     const prefix = issData.issuanceType;
     const issuanceNumber = `${prefix}-2026-${count.toString().padStart(3, "0")}`;
@@ -485,7 +573,10 @@ export const BamsProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       status: "Issued",
     };
     setIssuances((prev) => [newIss, ...prev]);
-    showToast("Issuance Recorded", `Created ${issData.issuanceType} #${issuanceNumber} for ${issData.receivedBy}.`);
+    showToast(
+      "Issuance Recorded",
+      `Created ${issData.issuanceType} #${issuanceNumber} for ${issData.receivedBy}.`,
+    );
   };
 
   // E7 Actions
@@ -501,10 +592,17 @@ export const BamsProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     // Also update parent issuance status
     setIssuances((prev) =>
-      prev.map((i) => (i.id === retData.issuanceId ? { ...i, status: "Partially Returned" } : i))
+      prev.map((i) =>
+        i.id === retData.issuanceId
+          ? { ...i, status: "Partially Returned" }
+          : i,
+      ),
     );
 
-    showToast("Return Processed", `Logged Receipt ${returnNumber} for returned equipment.`);
+    showToast(
+      "Return Processed",
+      `Logged Receipt ${returnNumber} for returned equipment.`,
+    );
   };
 
   return (

@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useBams } from "./BamsContext";
-import { PropertyLocation } from "./types";
 import {
   MapPin,
   Map as MapIcon,
@@ -12,9 +11,7 @@ import {
   Building2,
   Navigation,
   Image as ImageIcon,
-  CheckCircle2,
   Info,
-  Sparkles,
   RefreshCw,
 } from "lucide-react";
 
@@ -30,40 +27,50 @@ export default function FormE2Locations({
   const [longitude, setLongitude] = useState<number>(121.0543);
   const [exactLocation, setExactLocation] = useState<string>("");
   const [isMapPickerActive, setIsMapPickerActive] = useState<boolean>(false);
-  const [activeTab, setActiveTab] = useState<"map" | "geotag" | "manual">("map");
+  const [activeTab, setActiveTab] = useState<"map" | "geotag" | "manual">(
+    "map",
+  );
 
   // Geotag upload simulation state
   const [geotagPhotoUrl, setGeotagPhotoUrl] = useState<string>("");
   const [isSimulatingUpload, setIsSimulatingUpload] = useState<boolean>(false);
 
-  // Set default selected property
-  useEffect(() => {
+  // Synchronize incoming prop if it changes
+  const [prevSelectedPropIdFromE1, setPrevSelectedPropIdFromE1] = useState<
+    string | undefined
+  >(selectedPropertyIdFromE1);
+  if (selectedPropertyIdFromE1 !== prevSelectedPropIdFromE1) {
+    setPrevSelectedPropIdFromE1(selectedPropertyIdFromE1);
     if (selectedPropertyIdFromE1) {
       setSelectedPropId(selectedPropertyIdFromE1);
-    } else if (properties.length > 0 && !selectedPropId) {
-      setSelectedPropId(properties[0].id);
     }
-  }, [properties, selectedPropertyIdFromE1]);
+  }
 
   // When property selection changes, load existing location data if available
-  useEffect(() => {
-    if (selectedPropId) {
-      const existingLoc = locations.find((l) => l.propertyId === selectedPropId);
-      if (existingLoc) {
-        setLatitude(existingLoc.latitude);
-        setLongitude(existingLoc.longitude);
-        setExactLocation(existingLoc.exactLocation);
-        setGeotagPhotoUrl(existingLoc.geotaggedPhotoUrl || "");
-      } else {
-        const propObj = properties.find((p) => p.id === selectedPropId);
-        setExactLocation(
-          propObj
-            ? `123 Main Street, Barangay Sta. Lucia, District V, Quezon City`
-            : "Barangay Sta. Lucia, Quezon City"
-        );
-      }
+  const [prevLoadedPropId, setPrevLoadedPropId] = useState<string>("");
+  const activePropId =
+    selectedPropId || (properties.length > 0 ? properties[0].id : "");
+
+  if (activePropId && activePropId !== prevLoadedPropId) {
+    setPrevLoadedPropId(activePropId);
+    if (!selectedPropId) {
+      setSelectedPropId(activePropId);
     }
-  }, [selectedPropId, locations, properties]);
+    const existingLoc = locations.find((l) => l.propertyId === activePropId);
+    if (existingLoc) {
+      setLatitude(existingLoc.latitude);
+      setLongitude(existingLoc.longitude);
+      setExactLocation(existingLoc.exactLocation);
+      setGeotagPhotoUrl(existingLoc.geotaggedPhotoUrl || "");
+    } else {
+      const propObj = properties.find((p) => p.id === activePropId);
+      setExactLocation(
+        propObj
+          ? "123 Main Street, Barangay Sta. Lucia, District V, Quezon City"
+          : "Barangay Sta. Lucia, Quezon City",
+      );
+    }
+  }
 
   const handleMapClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!isMapPickerActive) return;
@@ -73,30 +80,38 @@ export default function FormE2Locations({
     const y = e.clientY - rect.top;
 
     // Map click coordinates relative calculation simulation around Brgy Sta. Lucia (14.7000 - 14.7100, 121.0500 - 121.0600)
-    const mockLat = Number((14.7000 + (1 - y / rect.height) * 0.012).toFixed(6));
-    const mockLng = Number((121.0500 + (x / rect.width) * 0.015).toFixed(6));
+    const mockLat = Number((14.7 + (1 - y / rect.height) * 0.012).toFixed(6));
+    const mockLng = Number((121.05 + (x / rect.width) * 0.015).toFixed(6));
 
     setLatitude(mockLat);
     setLongitude(mockLng);
-    showToast("Pin Dropped", `Set coordinates to ${mockLat}, ${mockLng}`, "info");
+    showToast(
+      "Pin Dropped",
+      `Set coordinates to ${mockLat}, ${mockLng}`,
+      "info",
+    );
   };
 
-  const handleSimulatedImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleSimulatedImageUpload = (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     if (e.target.files && e.target.files[0]) {
       setIsSimulatingUpload(true);
       setTimeout(() => {
         // Mock extracted GPS metadata from image
-        const extractedLat = Number((14.7000 + Math.random() * 0.01).toFixed(6));
-        const extractedLng = Number((121.0500 + Math.random() * 0.012).toFixed(6));
+        const extractedLat = Number((14.7 + Math.random() * 0.01).toFixed(6));
+        const extractedLng = Number(
+          (121.05 + Math.random() * 0.012).toFixed(6),
+        );
         setLatitude(extractedLat);
         setLongitude(extractedLng);
         setGeotagPhotoUrl(
-          "https://images.unsplash.com/photo-1541888946425-d0fbb186a5b3?auto=format&fit=crop&w=600&q=80"
+          "https://images.unsplash.com/photo-1541888946425-d0fbb186a5b3?auto=format&fit=crop&w=600&q=80",
         );
         setIsSimulatingUpload(false);
         showToast(
           "Geotag EXIF Extracted",
-          `EXIF metadata populated Lat: ${extractedLat}, Lng: ${extractedLng}`
+          `EXIF metadata populated Lat: ${extractedLat}, Lng: ${extractedLng}`,
         );
       }, 1200);
     }
@@ -105,11 +120,19 @@ export default function FormE2Locations({
   const handleSaveLocation = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedPropId) {
-      showToast("Select Property", "Please select a property from E1 dropdown.", "error");
+      showToast(
+        "Select Property",
+        "Please select a property from E1 dropdown.",
+        "error",
+      );
       return;
     }
     if (!exactLocation.trim()) {
-      showToast("Address Required", "Please enter the exact location address.", "error");
+      showToast(
+        "Address Required",
+        "Please enter the exact location address.",
+        "error",
+      );
       return;
     }
 
@@ -122,7 +145,12 @@ export default function FormE2Locations({
       latitude,
       longitude,
       exactLocation,
-      geotagSource: activeTab === "geotag" ? "geotagged_photo" : isMapPickerActive ? "map_picker" : "manual",
+      geotagSource:
+        activeTab === "geotag"
+          ? "geotagged_photo"
+          : isMapPickerActive
+            ? "map_picker"
+            : "manual",
       geotaggedPhotoUrl: geotagPhotoUrl || undefined,
     });
   };
@@ -144,13 +172,15 @@ export default function FormE2Locations({
             Barangay Property Location & Geotagging
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Geotag barangay infrastructure and assets with GPS coordinates, map pin dropping, and EXIF image parser.
+            Geotag barangay infrastructure and assets with GPS coordinates, map
+            pin dropping, and EXIF image parser.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <span className="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200 flex items-center gap-1.5">
-            <Building2 className="h-4 w-4 text-[#580011]" /> Linked to E1 ({properties.length} Properties)
+            <Building2 className="h-4 w-4 text-[#580011]" /> Linked to E1 (
+            {properties.length} Properties)
           </span>
         </div>
       </div>
@@ -161,7 +191,8 @@ export default function FormE2Locations({
           <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-[#E5A623]" /> Geotag Property Record
+                <MapPin className="h-4 w-4 text-[#E5A623]" /> Geotag Property
+                Record
               </h3>
               <span className="text-[10px] font-mono font-bold bg-amber-50 text-[#D97706] px-2 py-0.5 rounded">
                 FORM E2
@@ -191,9 +222,14 @@ export default function FormE2Locations({
                 {selectedProperty && (
                   <div className="mt-2 p-2.5 rounded-lg bg-rose-50/60 border border-rose-100 text-[11px] text-slate-600 flex items-center justify-between">
                     <span>
-                      Type: <strong className="text-[#580011]">{selectedProperty.type}</strong>
+                      Type:{" "}
+                      <strong className="text-[#580011]">
+                        {selectedProperty.type}
+                      </strong>
                     </span>
-                    <span className="font-semibold text-slate-700">{selectedProperty.status}</span>
+                    <span className="font-semibold text-slate-700">
+                      {selectedProperty.status}
+                    </span>
                   </div>
                 )}
               </div>
@@ -207,7 +243,9 @@ export default function FormE2Locations({
                     setIsMapPickerActive(true);
                   }}
                   className={`py-1.5 rounded-md transition-all flex items-center justify-center gap-1 cursor-pointer ${
-                    activeTab === "map" ? "bg-[#580011] text-white shadow-2xs" : "hover:bg-slate-200"
+                    activeTab === "map"
+                      ? "bg-[#580011] text-white shadow-2xs"
+                      : "hover:bg-slate-200"
                   }`}
                 >
                   <Crosshair className="h-3.5 w-3.5" /> Map Pin
@@ -219,7 +257,9 @@ export default function FormE2Locations({
                     setIsMapPickerActive(false);
                   }}
                   className={`py-1.5 rounded-md transition-all flex items-center justify-center gap-1 cursor-pointer ${
-                    activeTab === "geotag" ? "bg-[#580011] text-white shadow-2xs" : "hover:bg-slate-200"
+                    activeTab === "geotag"
+                      ? "bg-[#580011] text-white shadow-2xs"
+                      : "hover:bg-slate-200"
                   }`}
                 >
                   <ImageIcon className="h-3.5 w-3.5" /> Photo GPS
@@ -231,7 +271,9 @@ export default function FormE2Locations({
                     setIsMapPickerActive(false);
                   }}
                   className={`py-1.5 rounded-md transition-all flex items-center justify-center gap-1 cursor-pointer ${
-                    activeTab === "manual" ? "bg-[#580011] text-white shadow-2xs" : "hover:bg-slate-200"
+                    activeTab === "manual"
+                      ? "bg-[#580011] text-white shadow-2xs"
+                      : "hover:bg-slate-200"
                   }`}
                 >
                   <Navigation className="h-3.5 w-3.5" /> Manual
@@ -243,11 +285,13 @@ export default function FormE2Locations({
                 <div className="p-3 bg-amber-50/70 border border-amber-200 rounded-xl space-y-2">
                   <div className="flex items-center justify-between text-xs font-bold text-amber-900">
                     <span className="flex items-center gap-1">
-                      <UploadCloud className="h-4 w-4 text-[#D97706]" /> Geotagged Photo Upload Simulator
+                      <UploadCloud className="h-4 w-4 text-[#D97706]" />{" "}
+                      Geotagged Photo Upload Simulator
                     </span>
                   </div>
                   <p className="text-[11px] text-amber-800 leading-tight">
-                    Upload an asset photograph. The system will automatically extract GPS EXIF metadata coordinates.
+                    Upload an asset photograph. The system will automatically
+                    extract GPS EXIF metadata coordinates.
                   </p>
 
                   <label className="block w-full text-center py-3 border-2 border-dashed border-amber-300 hover:border-amber-500 rounded-lg cursor-pointer bg-white transition-colors">
@@ -259,11 +303,13 @@ export default function FormE2Locations({
                     />
                     {isSimulatingUpload ? (
                       <span className="text-xs font-bold text-[#D97706] flex items-center justify-center gap-1.5">
-                        <RefreshCw className="h-4 w-4 animate-spin" /> Extracting EXIF Metadata...
+                        <RefreshCw className="h-4 w-4 animate-spin" />{" "}
+                        Extracting EXIF Metadata...
                       </span>
                     ) : (
                       <span className="text-xs font-bold text-slate-700 flex items-center justify-center gap-1.5">
-                        <ImageIcon className="h-4 w-4 text-[#D97706]" /> Click to Upload Photo
+                        <ImageIcon className="h-4 w-4 text-[#D97706]" /> Click
+                        to Upload Photo
                       </span>
                     )}
                   </label>
@@ -296,7 +342,9 @@ export default function FormE2Locations({
                     type="number"
                     step="0.000001"
                     value={latitude}
-                    onChange={(e) => setLatitude(parseFloat(e.target.value) || 0)}
+                    onChange={(e) =>
+                      setLatitude(parseFloat(e.target.value) || 0)
+                    }
                     className="w-full text-xs p-2.5 bg-slate-50 border border-slate-300 rounded-lg font-mono focus:outline-none focus:ring-2 focus:ring-[#580011]"
                   />
                 </div>
@@ -308,7 +356,9 @@ export default function FormE2Locations({
                     type="number"
                     step="0.000001"
                     value={longitude}
-                    onChange={(e) => setLongitude(parseFloat(e.target.value) || 0)}
+                    onChange={(e) =>
+                      setLongitude(parseFloat(e.target.value) || 0)
+                    }
                     className="w-full text-xs p-2.5 bg-slate-50 border border-slate-300 rounded-lg font-mono focus:outline-none focus:ring-2 focus:ring-[#580011]"
                   />
                 </div>
@@ -332,7 +382,8 @@ export default function FormE2Locations({
                 type="submit"
                 className="w-full py-2.5 rounded-lg bg-[#580011] hover:bg-[#3D000C] text-white text-xs font-bold shadow-md transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-95"
               >
-                <Save className="h-4 w-4 text-[#E5A623]" /> Save Location Data (Form E2)
+                <Save className="h-4 w-4 text-[#E5A623]" /> Save Location Data
+                (Form E2)
               </button>
             </form>
           </div>
@@ -345,7 +396,9 @@ export default function FormE2Locations({
             <div className="bg-slate-950 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <MapIcon className="h-4 w-4 text-[#E5A623]" />
-                <span className="text-xs font-bold">Barangay Sta. Lucia GIS Map Canvas</span>
+                <span className="text-xs font-bold">
+                  Barangay Sta. Lucia GIS Map Canvas
+                </span>
               </div>
               <button
                 onClick={() => setIsMapPickerActive(!isMapPickerActive)}
@@ -356,7 +409,9 @@ export default function FormE2Locations({
                 }`}
               >
                 <Crosshair className="h-3 w-3" />
-                {isMapPickerActive ? "Map Picker: Active (Click map)" : "Enable Pin Dropping"}
+                {isMapPickerActive
+                  ? "Map Picker: Active (Click map)"
+                  : "Enable Pin Dropping"}
               </button>
             </div>
 
@@ -376,9 +431,30 @@ export default function FormE2Locations({
               {/* Map Road Grid Overlay simulation lines */}
               <div className="absolute inset-0 opacity-20 pointer-events-none">
                 <svg className="w-full h-full">
-                  <line x1="0" y1="30%" x2="100%" y2="40%" stroke="#E5A623" strokeWidth="4" />
-                  <line x1="40%" y1="0" x2="60%" y2="100%" stroke="#94a3b8" strokeWidth="6" />
-                  <line x1="0" y1="75%" x2="100%" y2="65%" stroke="#38bdf8" strokeWidth="8" />
+                  <line
+                    x1="0"
+                    y1="30%"
+                    x2="100%"
+                    y2="40%"
+                    stroke="#E5A623"
+                    strokeWidth="4"
+                  />
+                  <line
+                    x1="40%"
+                    y1="0"
+                    x2="60%"
+                    y2="100%"
+                    stroke="#94a3b8"
+                    strokeWidth="6"
+                  />
+                  <line
+                    x1="0"
+                    y1="75%"
+                    x2="100%"
+                    y2="65%"
+                    stroke="#38bdf8"
+                    strokeWidth="8"
+                  />
                 </svg>
               </div>
 
@@ -393,11 +469,11 @@ export default function FormE2Locations({
                 style={{
                   left: `${Math.min(
                     90,
-                    Math.max(10, ((longitude - 121.0500) / 0.015) * 100)
+                    Math.max(10, ((longitude - 121.05) / 0.015) * 100),
                   )}%`,
                   top: `${Math.min(
                     90,
-                    Math.max(10, (1 - (latitude - 14.7000) / 0.012) * 100)
+                    Math.max(10, (1 - (latitude - 14.7) / 0.012) * 100),
                   )}%`,
                 }}
               >
@@ -411,8 +487,14 @@ export default function FormE2Locations({
               {/* Other Location Pins */}
               {locations.map((loc) => {
                 if (loc.propertyId === selectedPropId) return null;
-                const leftPos = Math.min(90, Math.max(10, ((loc.longitude - 121.0500) / 0.015) * 100));
-                const topPos = Math.min(90, Math.max(10, (1 - (loc.latitude - 14.7000) / 0.012) * 100));
+                const leftPos = Math.min(
+                  90,
+                  Math.max(10, ((loc.longitude - 121.05) / 0.015) * 100),
+                );
+                const topPos = Math.min(
+                  90,
+                  Math.max(10, (1 - (loc.latitude - 14.7) / 0.012) * 100),
+                );
 
                 return (
                   <div
@@ -437,9 +519,12 @@ export default function FormE2Locations({
 
             <div className="p-3 bg-slate-950 text-slate-400 text-[11px] flex items-center justify-between border-t border-slate-800">
               <span className="flex items-center gap-1.5">
-                <Info className="h-3.5 w-3.5 text-[#E5A623]" /> Click map canvas to auto-populate GPS coordinates.
+                <Info className="h-3.5 w-3.5 text-[#E5A623]" /> Click map canvas
+                to auto-populate GPS coordinates.
               </span>
-              <span className="text-emerald-400 font-mono text-[10px]">● Map Engine Active</span>
+              <span className="text-emerald-400 font-mono text-[10px]">
+                ● Map Engine Active
+              </span>
             </div>
           </div>
 
@@ -449,7 +534,9 @@ export default function FormE2Locations({
               <h4 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
                 Geotagged Locations Directory ({locations.length})
               </h4>
-              <span className="text-[10px] text-slate-500 font-mono">Form E2 Log</span>
+              <span className="text-[10px] text-slate-500 font-mono">
+                Form E2 Log
+              </span>
             </div>
 
             <div className="overflow-x-auto">
@@ -488,8 +575,8 @@ export default function FormE2Locations({
                             loc.geotagSource === "geotagged_photo"
                               ? "bg-purple-50 text-purple-700 border-purple-200"
                               : loc.geotagSource === "map_picker"
-                              ? "bg-amber-50 text-amber-800 border-amber-200"
-                              : "bg-slate-100 text-slate-600 border-slate-200"
+                                ? "bg-amber-50 text-amber-800 border-amber-200"
+                                : "bg-slate-100 text-slate-600 border-slate-200"
                           }`}
                         >
                           {loc.geotagSource.replace("_", " ")}

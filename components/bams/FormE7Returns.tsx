@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useBams } from "./BamsContext";
-import { ItemConditionStatus, ReturnedItem, PropertyReturn } from "./types";
+import { ItemConditionStatus, ReturnedItem } from "./types";
 import {
   RotateCcw,
   Plus,
@@ -11,12 +11,8 @@ import {
   Wrench,
   AlertOctagon,
   ArrowLeftRight,
-  UserCheck,
-  Calendar,
   X,
   Sparkles,
-  ShieldCheck,
-  FileCheck2,
 } from "lucide-react";
 
 export default function FormE7Returns({
@@ -34,12 +30,18 @@ export default function FormE7Returns({
   const [issuanceId, setIssuanceId] = useState("");
   const [returnedBy, setReturnedBy] = useState("");
   const [receivedBy, setReceivedBy] = useState("Property Custodian Alan Poe");
-  const [returnDate, setReturnDate] = useState(new Date().toISOString().split("T")[0]);
-  const [conditionStatus, setConditionStatus] = useState<ItemConditionStatus>("Good Condition");
+  const [returnDate, setReturnDate] = useState(
+    new Date().toISOString().split("T")[0],
+  );
+  const [conditionStatus, setConditionStatus] =
+    useState<ItemConditionStatus>("Good Condition");
   const [reasonForReturn, setReasonForReturn] = useState("");
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
-  useEffect(() => {
+  const [prevSelectedIssuanceIdFromE6, setPrevSelectedIssuanceIdFromE6] =
+    useState<string | undefined>(selectedIssuanceIdFromE6);
+  if (selectedIssuanceIdFromE6 !== prevSelectedIssuanceIdFromE6) {
+    setPrevSelectedIssuanceIdFromE6(selectedIssuanceIdFromE6);
     if (selectedIssuanceIdFromE6) {
       setIssuanceId(selectedIssuanceIdFromE6);
       const iss = issuances.find((i) => i.id === selectedIssuanceIdFromE6);
@@ -47,11 +49,17 @@ export default function FormE7Returns({
         setReturnedBy(iss.receivedBy);
       }
       setIsModalOpen(true);
-    } else if (issuances.length > 0 && !issuanceId) {
+    }
+  }
+
+  const [hasInitializedIssuance, setHasInitializedIssuance] = useState(false);
+  if (!hasInitializedIssuance && issuances.length > 0) {
+    setHasInitializedIssuance(true);
+    if (!issuanceId) {
       setIssuanceId(issuances[0].id);
       setReturnedBy(issuances[0].receivedBy);
     }
-  }, [issuances, selectedIssuanceIdFromE6, issuanceId]);
+  }
 
   const handleIssuanceSelectChange = (id: string) => {
     setIssuanceId(id);
@@ -79,9 +87,12 @@ export default function FormE7Returns({
     const newErrors: { [key: string]: string } = {};
 
     if (!issuanceId) newErrors.issuanceId = "Issuance selection is required";
-    if (!returnedBy.trim()) newErrors.returnedBy = "Returned By custodian name is required";
-    if (!receivedBy.trim()) newErrors.receivedBy = "Received By custodian is required";
-    if (!reasonForReturn.trim()) newErrors.reasonForReturn = "Reason for return is required";
+    if (!returnedBy.trim())
+      newErrors.returnedBy = "Returned By custodian name is required";
+    if (!receivedBy.trim())
+      newErrors.receivedBy = "Received By custodian is required";
+    if (!reasonForReturn.trim())
+      newErrors.reasonForReturn = "Reason for return is required";
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -131,25 +142,29 @@ export default function FormE7Returns({
       case "Good Condition":
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> Good Condition
+            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> Good
+            Condition
           </span>
         );
       case "Damaged - Needs Repair":
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300">
-            <Wrench className="h-3.5 w-3.5 text-amber-600" /> Damaged / Repair Needed
+            <Wrench className="h-3.5 w-3.5 text-amber-600" /> Damaged / Repair
+            Needed
           </span>
         );
       case "Unserviceable / Scrap":
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-[#580011] border border-rose-200">
-            <AlertOctagon className="h-3.5 w-3.5 text-[#580011]" /> Unserviceable / Scrap
+            <AlertOctagon className="h-3.5 w-3.5 text-[#580011]" />{" "}
+            Unserviceable / Scrap
           </span>
         );
       case "Transferred":
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-50 text-purple-800 border border-purple-200">
-            <ArrowLeftRight className="h-3.5 w-3.5 text-purple-600" /> Transferred
+            <ArrowLeftRight className="h-3.5 w-3.5 text-purple-600" />{" "}
+            Transferred
           </span>
         );
       default:
@@ -174,7 +189,8 @@ export default function FormE7Returns({
             Return & Receipt of Property / Equipment
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Log return receipts of issued assets from custodians, update item condition status, and restock warehouse logs.
+            Log return receipts of issued assets from custodians, update item
+            condition status, and restock warehouse logs.
           </p>
         </div>
 
@@ -189,35 +205,51 @@ export default function FormE7Returns({
       {/* Summary Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Returns Logged</span>
-          <div className="text-2xl font-black text-slate-900 mt-1">{returns.length}</div>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            Total Returns Logged
+          </span>
+          <div className="text-2xl font-black text-slate-900 mt-1">
+            {returns.length}
+          </div>
           <span className="text-[11px] text-slate-500">Return Vouchers</span>
         </div>
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Good Condition</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600">
+            Good Condition
+          </span>
           <div className="text-2xl font-black text-emerald-700 mt-1">
             {
               returns.filter((r) =>
-                r.itemsReturned.some((i) => i.conditionStatus === "Good Condition")
+                r.itemsReturned.some(
+                  (i) => i.conditionStatus === "Good Condition",
+                ),
               ).length
             }
           </div>
           <span className="text-[11px] text-slate-500">Ready for Re-issue</span>
         </div>
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600">Damaged / Repair</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600">
+            Damaged / Repair
+          </span>
           <div className="text-2xl font-black text-amber-700 mt-1">
             {
               returns.filter((r) =>
-                r.itemsReturned.some((i) => i.conditionStatus === "Damaged - Needs Repair")
+                r.itemsReturned.some(
+                  (i) => i.conditionStatus === "Damaged - Needs Repair",
+                ),
               ).length
             }
           </div>
           <span className="text-[11px] text-slate-500">Needs Servicing</span>
         </div>
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-purple-600">Issuances Linked</span>
-          <div className="text-2xl font-black text-purple-700 mt-1">{issuances.length}</div>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-purple-600">
+            Issuances Linked
+          </span>
+          <div className="text-2xl font-black text-purple-700 mt-1">
+            {issuances.length}
+          </div>
           <span className="text-[11px] text-slate-500">From Form E6</span>
         </div>
       </div>
@@ -244,7 +276,9 @@ export default function FormE7Returns({
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-slate-600 text-xs">Condition:</span>
+          <span className="font-semibold text-slate-600 text-xs">
+            Condition:
+          </span>
           <select
             value={filterCondition}
             onChange={(e) => setFilterCondition(e.target.value)}
@@ -252,7 +286,9 @@ export default function FormE7Returns({
           >
             <option value="All">All Conditions</option>
             <option value="Good Condition">Good Condition</option>
-            <option value="Damaged - Needs Repair">Damaged - Needs Repair</option>
+            <option value="Damaged - Needs Repair">
+              Damaged - Needs Repair
+            </option>
             <option value="Unserviceable / Scrap">Unserviceable / Scrap</option>
             <option value="Transferred">Transferred</option>
           </select>
@@ -276,15 +312,25 @@ export default function FormE7Returns({
             <tbody className="divide-y divide-slate-100">
               {filteredReturns.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-slate-400 bg-slate-50/50">
+                  <td
+                    colSpan={6}
+                    className="py-8 text-center text-slate-400 bg-slate-50/50"
+                  >
                     <RotateCcw className="h-8 w-8 mx-auto mb-2 text-slate-300" />
-                    <p className="text-xs font-semibold text-slate-600">No Return Records Logged</p>
-                    <p className="text-[11px] text-slate-400">Click &quot;Process Property Return&quot; to log a return.</p>
+                    <p className="text-xs font-semibold text-slate-600">
+                      No Return Records Logged
+                    </p>
+                    <p className="text-[11px] text-slate-400">
+                      Click &quot;Process Property Return&quot; to log a return.
+                    </p>
                   </td>
                 </tr>
               ) : (
                 filteredReturns.map((ret) => (
-                  <tr key={ret.id} className="hover:bg-slate-50/80 transition-colors">
+                  <tr
+                    key={ret.id}
+                    className="hover:bg-slate-50/80 transition-colors"
+                  >
                     <td className="py-3.5 px-4 font-mono font-bold text-[#580011] whitespace-nowrap">
                       {ret.returnNumber}
                     </td>
@@ -292,7 +338,9 @@ export default function FormE7Returns({
                       {ret.issuanceNumber}
                     </td>
                     <td className="py-3.5 px-4">
-                      <div className="font-bold text-slate-900 text-xs">{ret.returnedBy}</div>
+                      <div className="font-bold text-slate-900 text-xs">
+                        {ret.returnedBy}
+                      </div>
                       <p className="text-[11px] text-slate-500 line-clamp-1 mt-0.5 italic">
                         &quot;{ret.reasonForReturn}&quot;
                       </p>
@@ -323,10 +371,14 @@ export default function FormE7Returns({
         </div>
         <div className="px-4 py-3 bg-slate-50 border-t border-slate-200 text-xs text-slate-500 flex justify-between items-center">
           <span>
-            Showing <strong className="text-slate-800">{filteredReturns.length}</strong> of{" "}
-            <strong className="text-slate-800">{returns.length}</strong> return records
+            Showing{" "}
+            <strong className="text-slate-800">{filteredReturns.length}</strong>{" "}
+            of <strong className="text-slate-800">{returns.length}</strong>{" "}
+            return records
           </span>
-          <span className="text-[10px] text-slate-400 font-mono">DILG BIMS Form E7 Compliant</span>
+          <span className="text-[10px] text-slate-400 font-mono">
+            DILG BIMS Form E7 Compliant
+          </span>
         </div>
       </div>
 
@@ -340,8 +392,12 @@ export default function FormE7Returns({
                   <RotateCcw className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-base leading-tight">Process Property & Equipment Return</h3>
-                  <p className="text-xs text-rose-200">FORM E7: DILG Return and Receipt Voucher</p>
+                  <h3 className="font-extrabold text-base leading-tight">
+                    Process Property & Equipment Return
+                  </h3>
+                  <p className="text-xs text-rose-200">
+                    FORM E7: DILG Return and Receipt Voucher
+                  </p>
                 </div>
               </div>
               <button
@@ -352,7 +408,10 @@ export default function FormE7Returns({
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto flex-1">
+            <form
+              onSubmit={handleSubmit}
+              className="p-6 space-y-4 overflow-y-auto flex-1"
+            >
               <div>
                 <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-1">
                   Select Property Issuance Voucher (Linked to Form E6) *
@@ -371,23 +430,30 @@ export default function FormE7Returns({
                   </option>
                   {issuances.map((i) => (
                     <option key={i.id} value={i.id}>
-                      {i.issuanceNumber} ({i.issuanceType}) - Issued to: {i.receivedBy} ({i.requestingOffice})
+                      {i.issuanceNumber} ({i.issuanceType}) - Issued to:{" "}
+                      {i.receivedBy} ({i.requestingOffice})
                     </option>
                   ))}
                 </select>
                 {errors.issuanceId && (
-                  <p className="text-[11px] text-rose-600 mt-0.5 font-medium">{errors.issuanceId}</p>
+                  <p className="text-[11px] text-rose-600 mt-0.5 font-medium">
+                    {errors.issuanceId}
+                  </p>
                 )}
 
                 {selectedIssuanceObj && (
                   <div className="mt-2 p-3 bg-purple-50/70 border border-purple-200 rounded-lg text-xs space-y-1">
                     <div className="font-bold text-purple-950 flex items-center justify-between">
                       <span>Purpose: {selectedIssuanceObj.purpose}</span>
-                      <span className="font-mono text-[10px] text-purple-700">{selectedIssuanceObj.issuedDate}</span>
+                      <span className="font-mono text-[10px] text-purple-700">
+                        {selectedIssuanceObj.issuedDate}
+                      </span>
                     </div>
                     <div className="text-[11px] text-purple-800 font-medium">
                       Items Issued:{" "}
-                      {selectedIssuanceObj.items.map((i) => `${i.itemName} (x${i.quantityIssued})`).join(", ")}
+                      {selectedIssuanceObj.items
+                        .map((i) => `${i.itemName} (x${i.quantityIssued})`)
+                        .join(", ")}
                     </div>
                   </div>
                 )}
@@ -410,7 +476,9 @@ export default function FormE7Returns({
                     }`}
                   />
                   {errors.returnedBy && (
-                    <p className="text-[11px] text-rose-600 mt-0.5 font-medium">{errors.returnedBy}</p>
+                    <p className="text-[11px] text-rose-600 mt-0.5 font-medium">
+                      {errors.returnedBy}
+                    </p>
                   )}
                 </div>
 
@@ -430,7 +498,9 @@ export default function FormE7Returns({
                     }`}
                   />
                   {errors.receivedBy && (
-                    <p className="text-[11px] text-rose-600 mt-0.5 font-medium">{errors.receivedBy}</p>
+                    <p className="text-[11px] text-rose-600 mt-0.5 font-medium">
+                      {errors.receivedBy}
+                    </p>
                   )}
                 </div>
               </div>
@@ -454,13 +524,23 @@ export default function FormE7Returns({
                   </label>
                   <select
                     value={conditionStatus}
-                    onChange={(e) => setConditionStatus(e.target.value as ItemConditionStatus)}
+                    onChange={(e) =>
+                      setConditionStatus(e.target.value as ItemConditionStatus)
+                    }
                     className="w-full text-xs p-2.5 bg-slate-50 border border-slate-300 rounded-lg font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#580011]"
                   >
-                    <option value="Good Condition">Good Condition (Operational)</option>
-                    <option value="Damaged - Needs Repair">Damaged - Needs Repair / Servicing</option>
-                    <option value="Unserviceable / Scrap">Unserviceable / Beyond Economic Repair</option>
-                    <option value="Transferred">Transferred to Other Facility</option>
+                    <option value="Good Condition">
+                      Good Condition (Operational)
+                    </option>
+                    <option value="Damaged - Needs Repair">
+                      Damaged - Needs Repair / Servicing
+                    </option>
+                    <option value="Unserviceable / Scrap">
+                      Unserviceable / Beyond Economic Repair
+                    </option>
+                    <option value="Transferred">
+                      Transferred to Other Facility
+                    </option>
                   </select>
                 </div>
               </div>
@@ -481,7 +561,9 @@ export default function FormE7Returns({
                   }`}
                 />
                 {errors.reasonForReturn && (
-                  <p className="text-[11px] text-rose-600 mt-0.5 font-medium">{errors.reasonForReturn}</p>
+                  <p className="text-[11px] text-rose-600 mt-0.5 font-medium">
+                    {errors.reasonForReturn}
+                  </p>
                 )}
               </div>
 
@@ -497,7 +579,8 @@ export default function FormE7Returns({
                   type="submit"
                   className="px-5 py-2 rounded-lg bg-[#580011] hover:bg-[#3D000C] text-white text-xs font-bold shadow-md cursor-pointer flex items-center gap-1.5"
                 >
-                  <Sparkles className="h-4 w-4 text-[#E5A623]" /> Record Property Return
+                  <Sparkles className="h-4 w-4 text-[#E5A623]" /> Record
+                  Property Return
                 </button>
               </div>
             </form>

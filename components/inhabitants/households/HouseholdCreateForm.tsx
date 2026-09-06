@@ -47,11 +47,12 @@ export default function HouseholdCreateForm() {
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [isSaved, setIsSaved] = useState<boolean>(false);
+  const [controlNumber, setControlNumber] = useState<string>("HH-2026-842");
 
   // Available citizens to search from
   const availableCitizens = useMemo(() => {
     return INITIAL_RESIDENTS.filter(
-      (res) => !selectedMembers.some((m) => m.id === res.id)
+      (res) => !selectedMembers.some((m) => m.id === res.id),
     );
   }, [selectedMembers]);
 
@@ -64,7 +65,7 @@ export default function HouseholdCreateForm() {
         res.firstName.toLowerCase().includes(q) ||
         res.lastName.toLowerCase().includes(q) ||
         res.id.toLowerCase().includes(q) ||
-        res.street.toLowerCase().includes(q)
+        res.street.toLowerCase().includes(q),
     );
   }, [searchQuery, availableCitizens]);
 
@@ -120,6 +121,7 @@ export default function HouseholdCreateForm() {
     }
 
     setIsSaving(true);
+    setControlNumber(`HH-2026-${Math.floor(Math.random() * 900 + 100)}`);
     setTimeout(() => {
       setIsSaving(false);
       setIsSaved(true);
@@ -133,15 +135,18 @@ export default function HouseholdCreateForm() {
           <CheckCircle2 className="h-10 w-10 text-[#580011]" />
         </div>
         <div>
-          <h2 className="text-xl font-bold text-slate-900">Household Registered Successfully!</h2>
+          <h2 className="text-xl font-bold text-slate-900">
+            Household Registered Successfully!
+          </h2>
           <p className="text-xs text-slate-500 max-w-md mx-auto mt-1">
-            <strong>{householdName}</strong> has been added to Barangay Sta. Lucia household registry with{" "}
+            <strong>{householdName}</strong> has been added to Barangay Sta.
+            Lucia household registry with{" "}
             <strong>{selectedMembers.length} registered members</strong>.
           </p>
         </div>
 
         <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 text-left text-xs space-y-2 max-w-md mx-auto font-mono">
-          <div>• Control No: HH-2026-{Math.floor(Math.random() * 900 + 100)}</div>
+          <div>• Control No: {controlNumber}</div>
           <div>• Household Type: {householdType}</div>
           <div>• Tenure: {tenureStatus}</div>
           <div>• Dwelling: {dwellingType}</div>
@@ -177,11 +182,16 @@ export default function HouseholdCreateForm() {
       <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs text-slate-500">
-            <Link href="/inhabitants/households" className="hover:text-[#580011] flex items-center gap-1">
+            <Link
+              href="/inhabitants/households"
+              className="hover:text-[#580011] flex items-center gap-1"
+            >
               <ArrowLeft className="h-3.5 w-3.5" /> Households Registry
             </Link>
             <span>/</span>
-            <span className="font-semibold text-slate-700">Create Household</span>
+            <span className="font-semibold text-slate-700">
+              Create Household
+            </span>
           </div>
           <div className="flex items-center gap-3">
             <div className="p-2.5 bg-[#580011] text-[#E5A623] rounded-xl font-bold shadow-2xs">
@@ -192,7 +202,8 @@ export default function HouseholdCreateForm() {
                 Create New Household Profile
               </h1>
               <p className="text-xs text-slate-500">
-                Card-based household registration & dynamic family member mapping • Brgy. Sta. Lucia
+                Card-based household registration & dynamic family member
+                mapping • Brgy. Sta. Lucia
               </p>
             </div>
           </div>
@@ -220,7 +231,9 @@ export default function HouseholdCreateForm() {
                 HOUSEHOLD PHOTO
               </h2>
             </div>
-            <span className="text-xs text-rose-200 font-medium">Max 10MB JPG/PNG</span>
+            <span className="text-xs text-rose-200 font-medium">
+              Max 10MB JPG/PNG
+            </span>
           </div>
 
           <div className="p-6">
@@ -231,9 +244,12 @@ export default function HouseholdCreateForm() {
                   <Upload className="h-8 w-8" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-slate-900">Upload Household Residence Photo</h4>
+                  <h4 className="text-sm font-bold text-slate-900">
+                    Upload Household Residence Photo
+                  </h4>
                   <p className="text-xs text-slate-500 mt-1">
-                    Upload image of house facade or dwelling unit for spatial identification.
+                    Upload image of house facade or dwelling unit for spatial
+                    identification.
                   </p>
                 </div>
                 <label className="inline-flex items-center gap-2 px-4 py-2 bg-[#580011] hover:bg-[#7A0018] text-[#E5A623] text-xs font-bold rounded-lg cursor-pointer transition-colors shadow-xs">
@@ -245,7 +261,11 @@ export default function HouseholdCreateForm() {
                     className="hidden"
                   />
                 </label>
-                {photoError && <p className="text-xs text-rose-600 font-medium">{photoError}</p>}
+                {photoError && (
+                  <p className="text-xs text-rose-600 font-medium">
+                    {photoError}
+                  </p>
+                )}
               </div>
 
               {/* Household Photo Preview Box */}
@@ -267,7 +287,9 @@ export default function HouseholdCreateForm() {
                 ) : (
                   <div className="h-40 w-full rounded-lg bg-slate-100 border-2 border-dashed border-slate-200 flex flex-col items-center justify-center text-slate-400 space-y-1">
                     <Home className="h-10 w-10 text-slate-300" />
-                    <span className="text-xs text-slate-400">No household photo uploaded</span>
+                    <span className="text-xs text-slate-400">
+                      No household photo uploaded
+                    </span>
                   </div>
                 )}
               </div>
@@ -286,7 +308,9 @@ export default function HouseholdCreateForm() {
                 HOUSEHOLD DETAILS
               </h2>
             </div>
-            <span className="text-xs text-rose-200 font-medium">Core Structure Specification</span>
+            <span className="text-xs text-rose-200 font-medium">
+              Core Structure Specification
+            </span>
           </div>
 
           <div className="p-6 space-y-5">
@@ -308,7 +332,9 @@ export default function HouseholdCreateForm() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Dwelling Type</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Dwelling Type
+                </label>
                 <select
                   value={dwellingType}
                   onChange={(e) => setDwellingType(e.target.value)}
@@ -317,7 +343,9 @@ export default function HouseholdCreateForm() {
                   <option value="Concrete">Concrete</option>
                   <option value="Semi-Concrete">Semi-Concrete</option>
                   <option value="Light Materials">Light Materials</option>
-                  <option value="Makeshift / Salvaged">Makeshift / Salvaged</option>
+                  <option value="Makeshift / Salvaged">
+                    Makeshift / Salvaged
+                  </option>
                 </select>
               </div>
 
@@ -331,12 +359,15 @@ export default function HouseholdCreateForm() {
                   onChange={(e) => setHouseholdName(e.target.value)}
                   placeholder="e.g., Dela Cruz Family"
                   className={`w-full px-3 py-2 text-xs rounded-lg border focus:ring-2 focus:ring-[#580011] focus:outline-hidden ${
-                    formErrors.householdName ? "border-rose-500 bg-rose-50" : "border-slate-300"
+                    formErrors.householdName
+                      ? "border-rose-500 bg-rose-50"
+                      : "border-slate-300"
                   }`}
                 />
                 {formErrors.householdName && (
                   <p className="text-[11px] text-rose-600 mt-1 flex items-center gap-1">
-                    <AlertCircle className="h-3 w-3" /> {formErrors.householdName}
+                    <AlertCircle className="h-3 w-3" />{" "}
+                    {formErrors.householdName}
                   </p>
                 )}
               </div>
@@ -360,7 +391,9 @@ export default function HouseholdCreateForm() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Monthly Income</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Monthly Income
+                </label>
                 <input
                   type="text"
                   value={monthlyIncome}
@@ -385,10 +418,13 @@ export default function HouseholdCreateForm() {
               </h2>
               {/* Dynamic Member Counter Badge */}
               <span className="bg-[#3D000C] text-[#E5A623] text-xs font-bold px-2.5 py-0.5 rounded-full border border-[#7A0018]">
-                {selectedMembers.length} {selectedMembers.length === 1 ? "Member" : "Members"}
+                {selectedMembers.length}{" "}
+                {selectedMembers.length === 1 ? "Member" : "Members"}
               </span>
             </div>
-            <span className="text-xs text-rose-200 font-medium">Dynamic Citizen Mapper</span>
+            <span className="text-xs text-rose-200 font-medium">
+              Dynamic Citizen Mapper
+            </span>
           </div>
 
           <div className="p-6 space-y-6">
@@ -412,7 +448,8 @@ export default function HouseholdCreateForm() {
                     onClick={handleAddAllFromSearch}
                     className="w-full sm:w-auto px-4 py-2 bg-[#E5A623] hover:bg-amber-400 text-slate-950 text-xs font-bold rounded-lg shadow-xs transition-colors shrink-0 flex items-center justify-center gap-1.5"
                   >
-                    <Plus className="h-4 w-4" /> + Add All from Search ({searchResults.length})
+                    <Plus className="h-4 w-4" /> + Add All from Search (
+                    {searchResults.length})
                   </button>
                 )}
               </div>
@@ -422,7 +459,8 @@ export default function HouseholdCreateForm() {
                 <div className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100 max-h-56 overflow-y-auto shadow-md">
                   {searchResults.length === 0 ? (
                     <div className="p-4 text-center text-xs text-slate-500">
-                      No matching registered citizens found for "{searchQuery}".
+                      No matching registered citizens found for &quot;
+                      {searchQuery}&quot;.
                     </div>
                   ) : (
                     searchResults.map((res) => (
@@ -444,7 +482,8 @@ export default function HouseholdCreateForm() {
                               {res.firstName} {res.middleName} {res.lastName}
                             </span>
                             <span className="text-[10px] text-slate-500">
-                              {res.age} yrs • {res.gender} • Street: {res.street}
+                              {res.age} yrs • {res.gender} • Street:{" "}
+                              {res.street}
                             </span>
                           </div>
                         </div>
@@ -472,7 +511,8 @@ export default function HouseholdCreateForm() {
                     No members added yet. Search and add members above.
                   </p>
                   <p className="text-[11px] text-slate-400">
-                    Type a registered citizen's name in the search field to attach family members to this household card.
+                    Type a registered citizen&apos;s name in the search field to
+                    attach family members to this household card.
                   </p>
                 </div>
               ) : (
@@ -489,7 +529,10 @@ export default function HouseholdCreateForm() {
                     </thead>
                     <tbody className="divide-y divide-slate-200 text-xs">
                       {selectedMembers.map((member, idx) => (
-                        <tr key={member.id} className="hover:bg-slate-50 transition-colors">
+                        <tr
+                          key={member.id}
+                          className="hover:bg-slate-50 transition-colors"
+                        >
                           <td className="py-3 px-4">
                             <div className="flex items-center gap-3">
                               <img
@@ -517,7 +560,9 @@ export default function HouseholdCreateForm() {
 
                           <td className="py-3 px-4">
                             <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-[#580011] border border-rose-200">
-                              {idx === 0 ? "Head of Household" : member.relationshipToHead || "Member"}
+                              {idx === 0
+                                ? "Head of Household"
+                                : member.relationshipToHead || "Member"}
                             </span>
                           </td>
 
