@@ -6,10 +6,6 @@ import {
   ShieldCheck,
   ArrowLeft,
   Plus,
-  Sparkles,
-  TrendingUp,
-  Clock,
-  CheckCircle2,
   AlertCircle,
   Users,
   Package,
@@ -20,14 +16,10 @@ import {
   Trash,
   Save,
   Menu,
-  Calendar,
-  FileText,
   BarChart3,
   Home,
   BookOpen,
   Bell,
-  User,
-  MapPin,
 } from "lucide-react";
 
 // ============================================
