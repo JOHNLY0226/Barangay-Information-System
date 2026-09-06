@@ -875,7 +875,7 @@ type FormId =
 interface ModalField {
   key: string;
   label: string;
-  value: unknown;
+  value: string | number;
   type: string;
 }
 
@@ -955,12 +955,12 @@ export default function DevelopmentPlanPage() {
 
   const openEditModal = (
     formId: string,
-    data: Record<string, unknown>,
+    data: unknown,
     title: string,
     fields: ModalField[],
   ) => {
     setEditingForm(formId);
-    setEditData({ ...data });
+    setEditData({ ...(data as Record<string, unknown>) });
     setModalTitle(title);
     setModalFields(fields);
     setIsModalOpen(true);
@@ -989,46 +989,61 @@ export default function DevelopmentPlanPage() {
   };
 
   const handleSaveEdit = () => {
-    if (!editingForm) return;
+    if (!editingForm || !editData) return;
 
-    switch (editingForm) {
-      case "h1":
-        setBdpData({ ...bdpData, demography: editData });
-        break;
-      case "h2":
-        setBdpData({ ...bdpData, childHealth: editData });
-        break;
-      case "h3":
-        setBdpData({ ...bdpData, womenRepresentation: editData });
-        break;
-      case "h4":
-        setBdpData({ ...bdpData, womenInBarangay: editData });
-        break;
-      case "h5":
-        setBdpData({ ...bdpData, drrmData: editData });
-        break;
-      case "h6":
-        setBdpData({ ...bdpData, fiscalInfo: editData });
-        break;
-      case "h7":
-        setBdpData({ ...bdpData, facilities: editData });
-        break;
-      case "h8":
-        setBdpData({ ...bdpData, communityFacilities: editData });
-        break;
-      case "h9":
-        setBdpData({ ...bdpData, officials: editData });
-        break;
-      case "h10":
-        setBdpData({ ...bdpData, institutions: editData });
-        break;
-    }
-
-    // Update timestamp
-    setBdpData((prev) => ({
-      ...prev,
-      dateUpdated: new Date().toISOString().split("T")[0],
-    }));
+    const today = new Date().toISOString().split("T")[0];
+    setBdpData((prev) => {
+      const updated = { ...prev, dateUpdated: today };
+      switch (editingForm) {
+        case "h1":
+          return {
+            ...updated,
+            demography: editData as unknown as BDPDemography,
+          };
+        case "h2":
+          return {
+            ...updated,
+            childHealth: editData as unknown as ChildHealthDemographics,
+          };
+        case "h3":
+          return {
+            ...updated,
+            womenRepresentation: editData as unknown as WomenRepresentation,
+          };
+        case "h4":
+          return {
+            ...updated,
+            womenInBarangay: editData as unknown as WomenInBarangay,
+          };
+        case "h5":
+          return { ...updated, drrmData: editData as unknown as DRRMData };
+        case "h6":
+          return {
+            ...updated,
+            fiscalInfo: editData as unknown as FiscalInformation,
+          };
+        case "h7":
+          return { ...updated, facilities: editData as unknown as Facilities };
+        case "h8":
+          return {
+            ...updated,
+            communityFacilities:
+              editData as unknown as BasicCommunityFacilities,
+          };
+        case "h9":
+          return {
+            ...updated,
+            officials: editData as unknown as BarangayOfficials,
+          };
+        case "h10":
+          return {
+            ...updated,
+            institutions: editData as unknown as BarangayBasedInstitutions,
+          };
+        default:
+          return updated;
+      }
+    });
 
     setIsModalOpen(false);
     setEditingForm(null);
@@ -1519,11 +1534,31 @@ export default function DevelopmentPlanPage() {
                   </label>
                   <input
                     type={field.type === "number" ? "number" : "text"}
-                    value={
-                      field.type === "number"
-                        ? Number(field.value)
-                        : field.value
-                    }
+                    value={(() => {
+                      let currentVal: unknown;
+                      if (editData) {
+                        if (field.key.includes(".")) {
+                          const parts = field.key.split(".");
+                          const parent = parts[0];
+                          const child = parts[1];
+                          const parentObj = editData[parent] as
+                            | Record<string, unknown>
+                            | undefined;
+                          currentVal = parentObj ? parentObj[child] : undefined;
+                        } else {
+                          currentVal = editData[field.key];
+                        }
+                      }
+                      if (currentVal === undefined) {
+                        currentVal = field.value;
+                      }
+                      if (field.type === "number") {
+                        return currentVal !== undefined && currentVal !== null
+                          ? Number(currentVal)
+                          : "";
+                      }
+                      return String(currentVal ?? "");
+                    })()}
                     onChange={(e) => {
                       const value =
                         field.type === "number"

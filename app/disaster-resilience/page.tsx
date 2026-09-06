@@ -842,13 +842,15 @@ export default function BDRISPage() {
       {/* Tabs */}
       <div className="bg-white border-b border-slate-200">
         <div className="flex gap-1 px-4 max-w-7xl mx-auto overflow-x-auto">
-          {[
-            { id: "dashboard", label: "Dashboard", icon: BarChart3 },
-            { id: "incidents", label: "BIMS Form 1", icon: AlertCircle },
-            { id: "trainings", label: "BIMS Form 1.D", icon: BookOpen },
-            { id: "evacuation", label: "Evacuation", icon: Home },
-            { id: "resources" as const, label: "Resources", icon: Package },
-          ].map((tab) => {
+          {(
+            [
+              { id: "dashboard", label: "Dashboard", icon: BarChart3 },
+              { id: "incidents", label: "BIMS Form 1", icon: AlertCircle },
+              { id: "trainings", label: "BIMS Form 1.D", icon: BookOpen },
+              { id: "evacuation", label: "Evacuation", icon: Home },
+              { id: "resources", label: "Resources", icon: Package },
+            ] as const
+          ).map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
             return (
